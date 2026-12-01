@@ -7,7 +7,7 @@ environment:
   sdk: ^3.13.2
 
 dependencies:
-  archive: ^4.5.2
+  archive: ^4.7.1
   camera: ^0.12.1
   camera_android_camerax: ^0.7.5
   camera_platform_interface: ^2.15.0
