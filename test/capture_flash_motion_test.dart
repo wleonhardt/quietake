@@ -91,10 +91,16 @@ Future<_Booted> _boot(
       ),
     ),
   );
+  // The flash shows for 180 ms of wall-clock time, because the capture runs
+  // outside the test clock. Looking every 20 ms for at most 150 looks missed
+  // it on a loaded CI machine, so this looks every few milliseconds and stops
+  // on a deadline instead of a count. A stall longer than the flash itself
+  // can still miss it.
   Future<void> until(bool Function() done) async {
-    for (var i = 0; i < 150 && !done(); i++) {
+    final deadline = DateTime.now().add(const Duration(seconds: 15));
+    while (!done() && DateTime.now().isBefore(deadline)) {
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        () => Future<void>.delayed(const Duration(milliseconds: 2)),
       );
       await tester.pump();
     }
@@ -111,6 +117,13 @@ void main() {
     (tester) async {
       final booted = await _boot(tester, _CastCamera.new, reduceMotion: true);
       Duration? seen;
+      // The preview can show before the camera has finished opening; a tap
+      // on a disabled shutter takes no photo and the flash never comes.
+      await booted.until(
+        () =>
+            tester.widget<IconButton>(find.byKey(Keys.shutter)).onPressed !=
+            null,
+      );
       await tester.runAsync(() => tester.tap(find.byKey(Keys.shutter)));
       await booted.until(() {
         final flash = find.byKey(Keys.captureFlash);
@@ -134,6 +147,12 @@ void main() {
         () => find.byKey(Keys.captureFlash).evaluate().isEmpty,
       );
       seen = null;
+      // The first photo may still be saving, which also disables the shutter.
+      await booted.until(
+        () =>
+            tester.widget<IconButton>(find.byKey(Keys.shutter)).onPressed !=
+            null,
+      );
       await tester.runAsync(() => tester.tap(find.byKey(Keys.shutter)));
       await booted.until(() {
         final flash = find.byKey(Keys.captureFlash);

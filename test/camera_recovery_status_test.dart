@@ -83,6 +83,18 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 500));
     expect(vaultCount(), 1);
+    // The capture is in the vault before the screen says so; under load the
+    // message came after this check. Wait for it instead of assuming it.
+    for (
+      var i = 0;
+      i < 150 && find.byKey(Keys.status).evaluate().isEmpty;
+      i++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
     // The recovery message is replaced by "No camera" once the open finishes.
     expect(find.byKey(Keys.status), findsOneWidget);
   });
