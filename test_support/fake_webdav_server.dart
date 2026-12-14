@@ -38,7 +38,13 @@ class FakeWebDavServer {
   }) async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final s = FakeWebDavServer._(server, username, password, prefix);
-    server.listen(s._handle);
+    // A client may drop the connection mid-request (a cancelled sync does). A
+    // real server carries on, so that is not an error of the test using it.
+    server.listen(
+      (req) => s
+          ._handle(req)
+          .catchError((Object _) {}, test: (e) => e is HttpException),
+    );
     return s;
   }
 
