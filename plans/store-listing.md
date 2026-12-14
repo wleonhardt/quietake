@@ -15,8 +15,8 @@ for them, so each answer below gives its reason.
 
 ## Store listing (en-US)
 
-Translations into es, fr and de follow once the English text is approved, so that edits are not
-translated twice. They will need native review like the in-app text.
+Draft translations into es, fr and de are in "Store listing translations" below. They need
+native review like the in-app text.
 
 ### App name (limit 30)
 
@@ -93,7 +93,7 @@ Notes on this text:
 ```
 First public release.
 
-If you used an earlier test build: after updating, Settings offers "Give NAS files random names". Older versions of Quietake cannot open a backup whose files have random names, so update Quietake on every phone before you use it.
+If you used an earlier test build: after updating, Settings offers "Give files on the backup server random names". Older versions of Quietake cannot open a backup whose files have random names, so update Quietake on every phone before you use it.
 ```
 
 ### Other listing fields
@@ -150,6 +150,223 @@ Limits and things seen while driving the app:
   background until the next screen. Seen once, not investigated.
 - "Choose folder" was driven through the real system folder picker for the first time: the app
   locked while the picker was open, and after unlock the Import screen reported "9 imported."
+
+## Store listing translations (drafts)
+
+Translated on 2026-12-14 from the English text above, using the words the app itself uses in each
+language (`lib/l10n/app_*.arb`, `android/app/src/main/res/values-*/strings.xml`). They are
+machine drafts and need native review, like the in-app translations. If the English text changes,
+change these too. The notes under the English text (policy draft H, 21 words) apply to all three.
+
+### es-ES
+
+App name (limit 30):
+
+```
+Quietake: cámara privada
+```
+
+Short description (limit 80):
+
+```
+Cámara con bóveda cifrada. Tus fotos y vídeos se quedan en tu teléfono.
+```
+
+Full description (limit 4000):
+
+```
+Quietake es una cámara que guarda lo que capturas en una bóveda cifrada dentro de la app. Las fotos y los vídeos no van a la galería del sistema, y no hay cuenta de Quietake ni nube de Quietake.
+
+CAPTURA
+• Las fotos y los vídeos se cifran en el teléfono y el archivo sin cifrar de la cámara se borra.
+• Cuadrícula, temporizador, ráfaga, tocar para enfocar, bloqueo de enfoque y exposición, zoom y flash.
+• Un botón Cámara en la pantalla de bloqueo y un mosaico de Ajustes rápidos hacen fotos con la bóveda bloqueada. Solo puedes verlas después de desbloquear.
+
+GUARDA
+• Un código de acceso protege la bóveda. El desbloqueo con huella o rostro es opcional y viene desactivado.
+• Una clave de recuperación de 21 palabras abre tu bóveda si olvidas el código de acceso. Nadie puede restablecer el código por ti, así que guarda la clave en un lugar distinto del teléfono.
+• Favoritos, etiquetas, portadas de etiquetas, búsqueda y vista por meses. Los nombres y las etiquetas también se cifran.
+• Eliminados recientemente conserva una captura borrada durante 30 días. Puedes desactivarlo.
+• Las capturas de pantalla, la grabación de pantalla y la vista previa en el selector de apps están bloqueadas.
+• La app se bloquea cuando sales de ella y tras el tiempo de inactividad que elijas.
+• Un icono gris opcional llamado Herramientas. Solo cambia la pantalla de inicio; la app sigue apareciendo en la lista de apps y en los ajustes del sistema.
+
+COPIA DE SEGURIDAD EN TU PROPIO SERVIDOR
+• Copia de seguridad opcional en un servidor WebDAV con HTTPS que tú eliges, por ejemplo un NAS en casa.
+• Solo se suben archivos cifrados. El servidor ve el tamaño de los archivos y los datos de conexión, no tus imágenes.
+• Comprobar copia de seguridad vuelve a leer las copias del servidor y las verifica.
+• También puedes guardar un ZIP cifrado con el selector de archivos.
+• Una herramienta de recuperación gratuita y de código abierto para ordenadores abre tu copia de seguridad con la clave de recuperación, sin la app.
+
+COMPARTE A TU MANERA
+• Compartir entrega a la app que elijas una copia sin cifrar. Las copias JPEG y PNG pierden sus metadatos de forma predeterminada. Las copias de vídeo no se modifican.
+• Oculta partes de una foto con bloques opacos antes de compartirla.
+• O comparte un paquete cifrado con una contraseña de un solo uso.
+• Importa fotos y vídeos desde los archivos o la carpeta que selecciones. Los originales no se modifican.
+
+LO QUE DEBES SABER ANTES DE INSTALAR
+• Si pierdes el código de acceso y la clave de recuperación, tus capturas no se pueden recuperar.
+• Desinstalar la app borra la bóveda del teléfono.
+• Transmitir a un televisor envía los archivos seleccionados sin cifrar por tu red local hasta el receptor. Bloquear la app detiene la transmisión.
+• La app incluye el SDK de Google Cast, que envía a Google registros anónimos de uso y de diagnóstico. No se puede desactivar. La política de privacidad lo explica.
+• Quietake no ha pasado una auditoría de seguridad independiente.
+
+Quietake es de código abierto con licencia MPL-2.0. El código fuente, el formato de archivo y el modelo de amenazas son públicos.
+
+Para personas adultas de 18 años o más.
+
+Sitio web: https://quietake.cam
+Política de privacidad (en inglés): https://quietake.cam/app-privacy.html
+Código fuente: https://github.com/wleonhardt/quietake
+```
+
+Release notes for 1.0.0 (limit 500):
+
+```
+Primera versión pública.
+
+Si usaste una versión de prueba anterior: después de actualizar, Ajustes ofrece «Dar nombres aleatorios a los archivos del servidor». Las versiones anteriores de Quietake no pueden abrir una copia de seguridad cuyos archivos tienen nombres aleatorios, así que actualiza Quietake en todos tus teléfonos antes de usarlo.
+```
+
+### fr-FR
+
+App name (limit 30):
+
+```
+Quietake, appareil photo privé
+```
+
+Short description (limit 80):
+
+```
+Appareil photo à coffre chiffré. Photos et vidéos restent sur votre téléphone.
+```
+
+Full description (limit 4000):
+
+```
+Quietake est un appareil photo qui conserve ce que vous capturez dans un coffre chiffré à l'intérieur de l'app. Les photos et les vidéos ne vont pas dans la galerie du système, et il n'y a ni compte Quietake ni cloud Quietake.
+
+CAPTURER
+• Les photos et les vidéos sont chiffrées sur le téléphone et le fichier non chiffré de l'appareil photo est supprimé.
+• Grille, retardateur, rafale, mise au point au toucher, verrouillage de la mise au point et de l'exposition, zoom et flash.
+• Un bouton Appareil photo sur l'écran de verrouillage et une tuile des Réglages rapides prennent des photos pendant que le coffre est verrouillé. Vous ne pouvez les voir qu'après le déverrouillage.
+
+CONSERVER
+• Un code d'accès protège le coffre. Le déverrouillage par empreinte ou visage est facultatif et désactivé par défaut.
+• Une clé de récupération de 21 mots ouvre votre coffre si vous oubliez le code d'accès. Personne ne peut réinitialiser le code pour vous ; conservez donc la clé ailleurs que sur le téléphone.
+• Favoris, étiquettes, couvertures d'étiquettes, recherche et vue par mois. Les noms et les étiquettes sont chiffrés eux aussi.
+• Supprimés récemment conserve une capture supprimée pendant 30 jours. Vous pouvez désactiver cette fonction.
+• Les captures d'écran, l'enregistrement de l'écran et l'aperçu dans le sélecteur d'apps sont bloqués.
+• L'app se verrouille quand vous la quittez et après la durée d'inactivité que vous choisissez.
+• Une icône grise facultative nommée Outils. Elle ne change que l'écran d'accueil ; l'app reste visible dans la liste des apps et dans les réglages du système.
+
+SAUVEGARDER SUR VOTRE PROPRE SERVEUR
+• Sauvegarde facultative sur un serveur WebDAV en HTTPS que vous choisissez, par exemple un NAS à la maison.
+• Seuls des fichiers chiffrés sont envoyés. Le serveur voit la taille des fichiers et les informations de connexion, pas vos images.
+• Vérifier la sauvegarde relit les copies du serveur et les contrôle.
+• Vous pouvez aussi enregistrer un ZIP chiffré avec le sélecteur de fichiers.
+• Un outil de récupération gratuit et open source pour ordinateur ouvre votre sauvegarde avec la clé de récupération, sans l'app.
+
+PARTAGER À VOTRE FAÇON
+• Le partage remet à l'app que vous choisissez une copie non chiffrée. Les copies JPEG et PNG perdent leurs métadonnées par défaut. Les copies de vidéos ne sont pas modifiées.
+• Masquez des parties d'une photo avec des blocs opaques avant de la partager.
+• Ou partagez un lot chiffré avec une phrase secrète à usage unique.
+• Importez des photos et des vidéos depuis les fichiers ou le dossier que vous sélectionnez. Les originaux ne sont pas modifiés.
+
+À SAVOIR AVANT D'INSTALLER
+• Si vous perdez à la fois le code d'accès et la clé de récupération, vos captures ne peuvent pas être récupérées.
+• Désinstaller l'app supprime le coffre du téléphone.
+• La diffusion sur un téléviseur envoie les médias sélectionnés sans chiffrement sur votre réseau local jusqu'au récepteur. Verrouiller l'app arrête la diffusion.
+• L'app inclut le SDK Google Cast, qui envoie à Google des journaux anonymes d'utilisation et de diagnostic. Cela ne peut pas être désactivé. La politique de confidentialité l'explique.
+• Quietake n'a pas fait l'objet d'un audit de sécurité indépendant.
+
+Quietake est open source sous licence MPL-2.0. Le code source, le format de fichier et le modèle de menaces sont publics.
+
+Pour les adultes de 18 ans et plus.
+
+Site web : https://quietake.cam
+Politique de confidentialité (en anglais) : https://quietake.cam/app-privacy.html
+Code source : https://github.com/wleonhardt/quietake
+```
+
+Release notes for 1.0.0 (limit 500):
+
+```
+Première version publique.
+
+Si vous avez utilisé une version de test antérieure : après la mise à jour, Réglages propose « Donner des noms aléatoires aux fichiers du serveur ». Les versions antérieures de Quietake ne peuvent pas ouvrir une sauvegarde dont les fichiers portent des noms aléatoires ; mettez donc Quietake à jour sur tous vos téléphones avant de l'utiliser.
+```
+
+### de-DE
+
+App name (limit 30):
+
+```
+Quietake: Private Kamera
+```
+
+Short description (limit 80):
+
+```
+Kamera mit verschlüsseltem Tresor. Fotos und Videos bleiben auf Ihrem Telefon.
+```
+
+Full description (limit 4000):
+
+```
+Quietake ist eine Kamera, die Ihre Aufnahmen in einem verschlüsselten Tresor innerhalb der App aufbewahrt. Fotos und Videos gelangen nicht in die Galerie des Systems, und es gibt weder ein Quietake-Konto noch eine Quietake-Cloud.
+
+AUFNEHMEN
+• Fotos und Videos werden auf dem Telefon verschlüsselt, und die unverschlüsselte Kameradatei wird gelöscht.
+• Raster, Selbstauslöser, Serienaufnahme, Tippen zum Fokussieren, Fokus- und Belichtungssperre, Zoom und Blitz.
+• Eine Kamera-Taste auf dem Sperrbildschirm und eine Kachel in den Schnelleinstellungen nehmen Fotos auf, während der Tresor gesperrt ist. Ansehen können Sie sie erst nach dem Entsperren.
+
+AUFBEWAHREN
+• Ein Zugangscode schützt den Tresor. Das Entsperren mit Fingerabdruck oder Gesicht ist optional und anfangs ausgeschaltet.
+• Ein Wiederherstellungsschlüssel aus 21 Wörtern öffnet Ihren Tresor, wenn Sie den Zugangscode vergessen. Niemand kann den Code für Sie zurücksetzen. Bewahren Sie den Schlüssel deshalb an einem anderen Ort als dem Telefon auf.
+• Favoriten, Tags, Tag-Titelbilder, Suche und Monatsansicht. Auch Namen und Tags sind verschlüsselt.
+• Zuletzt gelöscht behält eine gelöschte Aufnahme 30 Tage lang. Sie können das ausschalten.
+• Screenshots, Bildschirmaufzeichnung und die Vorschau in der App-Übersicht sind gesperrt.
+• Die App sperrt sich, wenn Sie sie verlassen, und nach einer Inaktivitätszeit, die Sie wählen.
+• Ein optionales graues Symbol mit dem Namen Werkzeuge. Es ändert nur den Startbildschirm; die App bleibt in der App-Liste und in den Systemeinstellungen sichtbar.
+
+BACKUP AUF IHREM EIGENEN SERVER
+• Optionales Backup auf einem WebDAV-Server mit HTTPS, den Sie wählen, zum Beispiel einem NAS zu Hause.
+• Es werden nur verschlüsselte Dateien hochgeladen. Der Server sieht Dateigrößen und Verbindungsdaten, nicht Ihre Bilder.
+• Backup prüfen liest die Kopien auf dem Server zurück und prüft sie.
+• Sie können auch eine verschlüsselte ZIP-Datei über die Dateiauswahl speichern.
+• Ein kostenloses, quelloffenes Wiederherstellungswerkzeug für Computer öffnet Ihr Backup mit dem Wiederherstellungsschlüssel, ohne die App.
+
+TEILEN NACH IHREN REGELN
+• Beim Teilen erhält die App, die Sie auswählen, eine unverschlüsselte Kopie. JPEG- und PNG-Kopien verlieren standardmäßig ihre Metadaten. Videokopien werden nicht verändert.
+• Verbergen Sie Teile eines Fotos mit deckenden Blöcken, bevor Sie es teilen.
+• Oder teilen Sie ein verschlüsseltes Paket mit einer einmaligen Passphrase.
+• Importieren Sie Fotos und Videos aus Dateien oder einem Ordner, die Sie auswählen. Die Originale werden nicht verändert.
+
+WAS SIE VOR DER INSTALLATION WISSEN SOLLTEN
+• Wenn Sie sowohl den Zugangscode als auch den Wiederherstellungsschlüssel verlieren, können Ihre Aufnahmen nicht wiederhergestellt werden.
+• Das Deinstallieren der App löscht den Tresor auf dem Telefon.
+• Beim Übertragen auf einen Fernseher werden die ausgewählten Medien unverschlüsselt über Ihr lokales Netzwerk an den Empfänger gesendet. Das Sperren der App beendet die Übertragung.
+• Die App enthält das Google Cast SDK, das anonyme Nutzungs- und Diagnoseprotokolle an Google sendet. Das lässt sich nicht ausschalten. Die Datenschutzerklärung erläutert es.
+• Quietake wurde keiner unabhängigen Sicherheitsprüfung unterzogen.
+
+Quietake ist quelloffen unter der Lizenz MPL-2.0. Quellcode, Dateiformat und Bedrohungsmodell sind öffentlich.
+
+Für Erwachsene ab 18 Jahren.
+
+Website: https://quietake.cam
+Datenschutzerklärung (auf Englisch): https://quietake.cam/app-privacy.html
+Quellcode: https://github.com/wleonhardt/quietake
+```
+
+Release notes for 1.0.0 (limit 500):
+
+```
+Erste öffentliche Version.
+
+Falls Sie eine frühere Testversion verwendet haben: Nach dem Update bieten die Einstellungen „Server-Dateien zufällige Namen geben“ an. Ältere Versionen von Quietake können ein Backup, dessen Dateien zufällige Namen haben, nicht öffnen. Aktualisieren Sie Quietake deshalb auf allen Telefonen, bevor Sie die Funktion verwenden.
+```
 
 ## App content declarations
 
