@@ -17,7 +17,7 @@ concurrency:
 env:
   FLUTTER_VERSION: '3.47.7'
   FLUTTER_REVISION: abaf9c523780a608bd46686fd5e53740a07077f8
-  GO_VERSION: '1.27.3'
+  GO_VERSION: '1.27.5'
   GOVULNCHECK_VERSION: 'v1.10.0'
   JAVA_VERSION: '21.0.13+9'
   GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.workers.max=2'
