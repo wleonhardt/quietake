@@ -57,7 +57,8 @@ void main() {
     await capture('a.jpg');
     await controller.saveSettings(settings);
     expect((await SyncSettings.load()).url, settings.url);
-    for (var i = 0; i < 100 && server.files.isEmpty; i++) {
+    // The staged upload file appears first; wait for the capture's final name.
+    for (var i = 0; i < 100 && !server.files.containsKey('a.jpg.shtr'); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
     expect(server.files.keys, contains('a.jpg.shtr'));
