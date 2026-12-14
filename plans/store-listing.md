@@ -111,13 +111,45 @@ If you used an earlier test build: after updating, Settings offers "Give NAS fil
 | Contains ads | No |
 | In-app purchases | No |
 
-### Graphics still to make
+### Graphics
 
-- App icon, 512 x 512 PNG: `tool/store_icon.go` exists for this. Not run in this draft.
-- Feature graphic, 1024 x 500: not made.
-- Phone screenshots, at least two: not made. Android builds block screenshots, so they need a
-  development build with that protection off, or the iOS simulator. Review item R81 (owner
-  approves the images) covers the same pictures for the website.
+Made on 2026-12-14 into `build/store-artwork/`, which git ignores. They are local drafts for the
+owner to look at and upload; none is committed or published. Review item R81 (owner approves
+images for the website) covers the same pictures.
+
+| File | Size | How it was made |
+| --- | --- | --- |
+| `store-icon.png` | 512 x 512, 32-bit PNG | `rsvg-convert` from `assets/brand/quietake.svg`, then `tool/store_icon.go`, the same two steps as `tool/export_brand.py`. |
+| `feature-graphic.png` | 1024 x 500, 24-bit PNG | The SVG template in `tool/export_brand.py`. Byte-identical to `website/social.png`. |
+| `screenshots/01-camera.png` to `08-locked-camera.png` | 1080 x 1920, 24-bit PNG | See below. |
+| `screenshots/extra-welcome.png` | 1080 x 1920 | A ninth shot of the Setup welcome step; Play takes at most eight. |
+
+The eight screenshots, in upload order: camera, library, viewer, lock screen, recovery key,
+share dialog, Settings (Privacy and access), locked camera.
+
+How the screenshots were taken: a profile build (`cam.quietake.app.dev`, no debug banner) of
+commit `215a39c` on the `quietake` emulator (Android 13), with the display set to 1080 x 1920
+because Play refuses a screenshot whose long side is more than twice its short side, the emulated
+camera cutout off and the status bar in demo mode. The app blocks `adb` screenshots as intended;
+the pictures come from the emulator's own host-side capture (`adb emu screenrecord screenshot`).
+`tool/export_brand.py` was not run as a whole, because it also rewrites the app icons and needs a
+`release/` folder that is not in this repository.
+
+All content is synthetic: a throwaway vault, nine landscape drawings generated from code and
+imported through "Choose folder", and the emulator's built-in 3D room as the camera picture. The
+recovery key in shot 05 belongs to that vault, which was erased afterwards. The emulator's
+display size, cutout and status bar were restored and the development app's data was cleared.
+
+Limits and things seen while driving the app:
+
+- The pictures are from an emulator, not a phone, and show English only.
+- The television in the camera shots shows the emulator's checkerboard test pattern.
+- Shot 05 at this height cuts the "I saved it" button at the bottom edge (the page scrolls), and
+  the 21 words wrap unevenly, two or three to a line.
+- After closing the locked camera, the lock screen showed white status bar icons on its light
+  background until the next screen. Seen once, not investigated.
+- "Choose folder" was driven through the real system folder picker for the first time: the app
+  locked while the picker was open, and after unlock the Import screen reported "9 imported."
 
 ## App content declarations
 
