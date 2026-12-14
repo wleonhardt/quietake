@@ -14,6 +14,7 @@
 - Finish internal Play validation, report coverage and data-preserving upgrades.
   Preserve original vaults and encrypted backups; restore old backups only into
   separate empty targets. Source CI is not signed-artifact or store evidence.
+- Play listing and Data safety: `plans/store-listing.md` holds a draft (2026-12-14) of the English listing text, app content declarations and Data safety answers with their reasons. It awaits the owner; three owner decisions are listed there (Cast stream, device IDs, re-reading Google's disclosure on SDK updates). Not done: es/fr/de listing text, store icon export, feature graphic, screenshots. Nothing was entered in Play Console.
 - Keep both protected checks and the existing scoped validation/deadline rules.
   Do not bypass failures or repeat full suites without a concrete reason. Seen twice at load average ~6 (emulator and Chrome running): `sync_controller_test` (fake WebDAV "Connection closed") and `camera_recovery_status_test` failed in the full run, passed alone and in `--concurrency=4` (722 passed); treat as load flakes, not defects.
 - Coverage: last measured 80.0% of all lines on 2026-11-17 (859 host tests passing; an earlier 92.6% used a narrower file set); the per-file notes and the lowest files are in `plans/review-log.md`. Take the lowest files next.

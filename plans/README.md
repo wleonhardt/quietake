@@ -6,6 +6,7 @@
 | review-fixes.md | Ordered queue of fixes from the 2026-11-17 whole-project review, with status and evidence |
 | review-log.md | Historical code review and coverage notes moved out of next-up.md |
 | open-questions.md | Unresolved and resolved design questions |
+| store-listing.md | Draft Play store listing text, app content declarations and Data safety answers, for owner approval |
 | decisions/ | Accepted public architecture decisions |
 
 Decision numbers: public records run 001 to 035 and continue from 041 (owner, 2026-11-18).

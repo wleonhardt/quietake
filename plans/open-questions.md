@@ -19,6 +19,8 @@
 
 - Biometric binding (decision 043, part 2; review item R59b): not built. It replaces the app's own fingerprint or face prompt with the keystore's, on both platforms, and cannot be checked on an emulator or simulator. Do you want it built now, with you checking unlock, cancel, a newly enrolled finger and "off" on an Android phone and an iPhone before it is merged? Default: wait for that check.
 
+- Play listing draft (`plans/store-listing.md`): approve or edit the English listing text and the Data safety answers. Two choices need you: whether the Cast media stream is declared as collected photos and videos (default: no, the listing states the unencrypted stream in words), and whether to select "Device or other IDs" for the Cast SDK (default: no, Google says its logs hold no traceable identifier).
+
 ## Resolved
 
 - 2026-11-18 (owner, answers to the review questions):
