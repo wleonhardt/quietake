@@ -161,7 +161,7 @@ content shown to other Quietake users, because the app has no feed, profiles or 
 | WebDAV server address and credentials | Yes, to the user's own server | No | Sent only to the server the user configured. The developer never receives them. Same reasoning as Google's FAQ entry about uploads to the user's own cloud storage. |
 | Share sheet copies and encrypted bundles | Yes, to an app the user picks | No | A specific user-initiated action; the developer receives nothing. |
 | Encrypted ZIP saved through the Files picker | User's choice of location | No | User-initiated; the developer receives nothing. |
-| Cast media stream to the chosen receiver | Yes, over the local network | Owner decision, see below | Unencrypted local HTTP at the user's request. |
+| Cast media stream to the chosen receiver | Yes, over the local network | No (owner, 2026-12-14) | Unencrypted local HTTP at the user's request. |
 | Google Cast SDK logs | Yes, to Google | Yes | Google's definition of "collect" includes data an SDK sends to a third-party server. |
 
 ### Answers
@@ -169,7 +169,7 @@ content shown to other Quietake users, because the app has no feed, profiles or 
 1. Does your app collect or share any of the required user data types? **Yes**, because of the
    Google Cast SDK.
 2. Is all of the user data collected by your app encrypted in transit? **Yes.** Google states
-   that all data the Cast SDK transmits is encrypted in transit. This answer depends on the Cast
+   that all data the Cast SDK transmits is encrypted in transit. This answer rests on the Cast
    stream decision below.
 3. Do you provide a way for users to request that their data is deleted? **No.** Google states
    that neither developers nor users can delete the Cast SDK's data. The app has no other
@@ -203,7 +203,7 @@ docs, Location, Personal info and Device or other IDs are not selected.
 
 ### Owner decisions
 
-1. Cast media stream. Two readings are defensible:
+1. Cast media stream. Decided by the owner on 2026-12-14: reading A. Two readings were defensible:
    - A (drafted above): not declared. The stream goes to a receiver the user picked, at the
      user's request, and the developer receives nothing. The listing text and the policy both
      say the stream is unencrypted on the local network.
@@ -211,7 +211,7 @@ docs, Location, Personal info and Device or other IDs are not selected.
      processed ephemerally, and answer **No** to "encrypted in transit". The store page would
      then show that data is not encrypted in transit and that the app collects photos and videos,
      which describes casting accurately but reads as if the publisher receives the user's media.
-   Default: A, because the listing itself states the unencrypted stream in plain words.
+   A was chosen because the listing itself states the unencrypted stream in plain words.
 2. Device or other IDs. Google's disclosure says the logs hold "mobile device information" and
    also that they contain no identifier that can be traced to a user. Drafted as not selected.
    Selecting it would be the cautious choice if you do not want to rely on Google's wording.
