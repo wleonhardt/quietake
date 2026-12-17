@@ -19,6 +19,8 @@
 
 - Biometric binding (decision 043, part 2; review item R59b): not built. It replaces the app's own fingerprint or face prompt with the keystore's, on both platforms, and cannot be checked on an emulator or simulator. Do you want it built now, with you checking unlock, cancel, a newly enrolled finger and "off" on an Android phone and an iPhone before it is merged? Default: wait for that check.
 
+- Recovery key screen on a small phone (seen at 1080 by 1920 pixels): the "I saved it" button is below the fold, and the 21 words wrap two or three to a line. Both follow from earlier decisions: the words are one line of selectable text so that a paste keeps them whole (decision 041), and Done is the only way out (decision 038). Options: (a) leave it; (b) keep the button pinned at the bottom of the screen while the page scrolls; (c) show the words in a fixed grid of three columns, which needs a different answer for copying. Default: (a).
+
 - Play listing draft (`plans/store-listing.md`): approve or edit the English listing text and the Data safety answers. One choice still needs you: whether to select "Device or other IDs" for the Cast SDK (default: no, Google says its logs hold no traceable identifier).
 
 ## Resolved
