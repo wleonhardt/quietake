@@ -12,7 +12,7 @@ class _Start extends VideoRecordEventStart {
 }
 
 class _Finalize extends VideoRecordEventFinalize {
-  _Finalize() : super.pigeon_detached();
+  _Finalize() : super.pigeon_detached(error: 0, hasError: false);
 }
 
 class _Plain extends CameraPlatform {}
