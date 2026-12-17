@@ -7,6 +7,7 @@
 | review-log.md | Historical code review and coverage notes moved out of next-up.md |
 | open-questions.md | Unresolved and resolved design questions |
 | store-listing.md | Draft Play store listing text, app content declarations and Data safety answers, for owner approval |
+| release-checklist.md | Draft order of work for the first Play release, with who does each step |
 | decisions/ | Accepted public architecture decisions |
 
 Decision numbers: public records run 001 to 035 and continue from 041 (owner, 2026-11-18).

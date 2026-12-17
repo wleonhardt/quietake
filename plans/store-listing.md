@@ -147,7 +147,8 @@ Limits and things seen while driving the app:
 - Shot 05 at this height cuts the "I saved it" button at the bottom edge (the page scrolls), and
   the 21 words wrap unevenly, two or three to a line.
 - After closing the locked camera, the lock screen showed white status bar icons on its light
-  background until the next screen. Seen once, not investigated.
+  background until the next screen. Fixed on 2026-12-17: the lock screen now sets its own icon
+  style.
 - "Choose folder" was driven through the real system folder picker for the first time: the app
   locked while the picker was open, and after unlock the Import screen reported "9 imported."
 
