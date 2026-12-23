@@ -51,7 +51,8 @@ class PrivateCatalog extends ChangeNotifier {
 
   Future<T> _serial<T>(Future<T> Function() action) {
     if (_closed) return Future.error(StateError('Catalog closed'));
-    final next = _tail.then((_) => action());
+    // One edit reads, then writes; the vault keeps its key for both.
+    final next = _tail.then((_) => vault.whileBusy(action));
     _tail = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return next;
   }

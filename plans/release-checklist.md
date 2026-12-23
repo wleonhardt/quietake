@@ -9,31 +9,25 @@ use Play Console. Facts that were not checked are marked "not verified".
 
 ## 1. Decisions that change the app (owner)
 
-Settle these first, because each can change code or policy text and a later
-change means a new build. They are described in `plans/open-questions.md`.
+Answered on 2026-12-23 (recorded in `plans/open-questions.md`): keep the 21 EFF
+recovery words; policy draft H approved and published; the wording of decisions
+042 and 046 approved; the recovery key screen stays as it is.
 
-- Recovery key words: keep 21 EFF words or switch to 24 BIP39 words. This is the
-  key people write down, so it cannot change after release without care.
-- Lock as a key boundary (R90): choose an option.
-- Policy draft H (decision 030): the policy and the website still say PNG share
-  copies keep their metadata, which is no longer true.
-- Wording for the recovery key check (decision 042) and Setup welcome
-  (decision 046).
-- Recovery key screen on a small phone: "I saved it" is below the fold and the
-  words wrap unevenly. Both follow from decisions 038 and 041; see the open
-  question.
-
-After the answers, the agent implements them, runs the checks in
-`plans/development-process.md` and merges to `main`.
+Lock as a key boundary (R90) was built the same day in the form the owner chose,
+"drop key, keep screens". `plans/next-up.md` says what it does and its limits.
 
 ## 2. Store listing (owner approves, agent has drafted)
 
-- Approve or edit the English text, declarations and Data safety answers in
-  `plans/store-listing.md`. One choice is open: "Device or other IDs".
-- Approve the artwork in `build/store-artwork/` (ignored by git; remake it with
-  the steps in `plans/store-listing.md` if the folder is gone).
-- Spanish, French and German listing text is a draft. Either have a native
-  speaker read it or publish English only.
+- Done 2026-12-23: the owner approved the English text, declarations and Data
+  safety answers in `plans/store-listing.md`, with "Device or other IDs" not
+  selected.
+- Done 2026-12-23: the owner approved the store icon, the feature graphic and
+  the eight screenshots in `build/store-artwork/`. That folder is ignored by
+  git and exists only on the owner's computer: copy it somewhere safe before
+  cleaning the build folder, or remake it with the steps in
+  `plans/store-listing.md`.
+- Done 2026-12-23: the listing is published in English only. The Spanish,
+  French and German drafts wait for a later release.
 
 ## 3. Source ready (agent)
 
