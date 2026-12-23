@@ -324,9 +324,10 @@ void main() {
             .where((f) => !before.contains(f.path))
             .toList();
       }
+      // The vault drops its key once the recording is saved; unlock to read.
+      await unlock(tester);
       final head = await app.vault.read(added.single).first;
       expect(String.fromCharCodes(head.sublist(4, 8)), 'ftyp');
-      await unlock(tester);
     }
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 500));
