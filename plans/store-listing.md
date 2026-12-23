@@ -83,9 +83,10 @@ Source: https://github.com/wleonhardt/quietake
 Notes on this text:
 
 - "JPEG and PNG copies lose their metadata by default" matches the app and the README, but the
-  published policy still says PNG copies are unchanged. Policy draft H (decision 030) must be
-  approved and published before this sentence goes live.
-- "21 words" depends on the open question about 21 EFF words or 24 BIP39 words.
+  published policy said PNG copies are unchanged until 2026-12-23, when policy draft H
+  (decision 030) was approved and published. The policy now agrees with this sentence once the
+  branch that carries it is merged.
+- "21 words": the owner decided on 2026-12-23 to keep the 21 EFF words.
 - "off by default" for biometrics matches decision 043 part 1.
 - The JPEG copy keeps its orientation field. "Lose their metadata" leaves that out for brevity;
   the policy states it exactly.
