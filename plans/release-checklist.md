@@ -35,8 +35,9 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
 - Unsigned rehearsal: export `main` with `git archive`, build with
   `flutter build appbundle --release --obfuscate --split-debug-info=build/private-symbols`,
   then `python3 tool/check_bundle.py <bundle> --application-id cam.quietake.app --expect-unsigned --forbid-text /Users/`.
-  Last passed on 2026-12-15 at `04663fd`. Repeat it on the commit that will be
-  released.
+  Last passed on 2026-12-23 at `7523859` (the merge of the key drop behind the
+  lock screen and policy draft H). Repeat it if `main` changes before the
+  release.
 - `pubspec.yaml` holds the version to release. It is `1.0.0+5` now; the last
   tag is `v1.0.0+4`.
 
