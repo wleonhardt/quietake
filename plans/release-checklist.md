@@ -13,9 +13,8 @@ Answered on 2026-12-23 (recorded in `plans/open-questions.md`): keep the 21 EFF
 recovery words; policy draft H approved and published; the wording of decisions
 042 and 046 approved; the recovery key screen stays as it is.
 
-One answer still needs work before the release build: lock as a key boundary
-(R90), option (a), close the session only after running saves and imports
-finish. It is not built. `plans/next-up.md` says what it touches.
+Lock as a key boundary (R90) was built the same day in the form the owner chose,
+"drop key, keep screens". `plans/next-up.md` says what it does and its limits.
 
 ## 2. Store listing (owner approves, agent has drafted)
 

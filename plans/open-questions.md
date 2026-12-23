@@ -5,7 +5,7 @@
 - Store release timing remains undecided.
 - Translations (de, es, fr) of every in-app wording draft and of the store listing (`plans/store-listing.md`) need native review. The English wording was accepted by the owner on 2026-11-18.
 - iOS export compliance: `ITSAppUsesNonExemptEncryption` is not set, so every App Store Connect upload will ask. The app encrypts the user's own files with libsodium; whether that is exempt is a legal statement for the owner to make.
-- Lock as a key boundary (review item R90): on 2026-12-23 you chose option (a), close the session only after running saves and imports finish. Not built yet; see the note in `plans/next-up.md`. Earlier text of the question: you chose to close the session on lock. Three things depend on it staying open: the policy sentence that an import may finish while locked, Lock now saving a running recording, and the 1.0.0+5 check that Android Back returns to the restored screen after unlock. Options: (a) close the session only after running saves and imports finish, drop the restored screen and change the policy sentence and that acceptance item; (b) keep the session but stop sync and clear decoded media on lock, as today plus sync; (c) leave as is. Which?
+- Lock as a key boundary (review item R90), built 2026-12-23 in the smaller form you chose that day ("drop key, keep screens"). One thing for you to confirm: a backup sync that is running when the app locks keeps the key until that sync ends, like a save or an import, so a long first backup is not interrupted by the lock. The other choice is to stop the sync at lock and resume at unlock. Default: let it finish. Earlier text of the question: you chose to close the session on lock. Three things depend on it staying open: the policy sentence that an import may finish while locked, Lock now saving a running recording, and the 1.0.0+5 check that Android Back returns to the restored screen after unlock. Options: (a) close the session only after running saves and imports finish, drop the restored screen and change the policy sentence and that acceptance item; (b) keep the session but stop sync and clear decoded media on lock, as today plus sync; (c) leave as is. Which?
 - Viewer paging (review item R33): the viewer moves to the next capture with a vertical swipe, on purpose and with tests. Other photo apps page sideways and close on swipe down. Keep vertical, or switch?
 - Decision 029: look at the generated gray icon on a real launcher.
 - NAS restore dry run: the agent shell still sees `bw` locked; unlock it (the agent never types the master password) and hand over an empty test folder.
@@ -21,7 +21,7 @@
   - Policy draft H (decision 030): approved and published in `assets/privacy-policy.json` and `website/app-privacy.html` (updated date December 23, 2026).
   - Recovery key check wording (decision 042) and Setup welcome and restore wording (decision 046): approved as built.
   - Recovery key screen on a small phone: leave it as it is.
-  - Lock as a key boundary (R90): option (a), close the session only after running saves and imports finish. Still to build.
+  - Lock as a key boundary (R90): wait for running saves and imports, then drop the key; asked how to build it, the owner chose "drop key, keep screens" over closing the whole session. Built the same day.
 
 - 2026-12-14 (owner): Data safety does not declare the Cast media stream as collected photos and videos (`plans/store-listing.md`, reading A). The listing text and the policy state that the stream is unencrypted on the local network.
 
