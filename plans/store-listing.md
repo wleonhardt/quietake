@@ -1,6 +1,8 @@
 # Play store listing and Data safety draft
 
-Status: planned. Drafted 2026-12-14 for the owner to approve, edit or reject. Nothing here has
+Status: the English listing text and the Data safety answers were approved by the owner on
+2026-12-23, with "Device or other IDs" not selected. The listing is published in English only;
+the translations below stay drafts and are not entered. Drafted 2026-12-14. Nothing here has
 been entered in Play Console. The agent has not seen the Console, so field names and limits
 follow Google's public help pages as read on 2026-12-14.
 
@@ -152,7 +154,10 @@ Limits and things seen while driving the app:
 - "Choose folder" was driven through the real system folder picker for the first time: the app
   locked while the picker was open, and after unlock the Import screen reported "9 imported."
 
-## Store listing translations (drafts)
+## Store listing translations (drafts, not for 1.0.0)
+
+The owner decided on 2026-12-23 to publish the listing in English only. Keep these for a later
+release, after a native speaker has read them.
 
 Translated on 2026-12-14 from the English text above, using the words the app itself uses in each
 language (`lib/l10n/app_*.arb`, `android/app/src/main/res/values-*/strings.xml`). They are
@@ -463,7 +468,8 @@ docs, Location, Personal info and Device or other IDs are not selected.
      which describes casting accurately but reads as if the publisher receives the user's media.
    A was chosen because the listing itself states the unencrypted stream in plain words.
 2. Device or other IDs. Google's disclosure says the logs hold "mobile device information" and
-   also that they contain no identifier that can be traced to a user. Drafted as not selected.
+   also that they contain no identifier that can be traced to a user. Decided by the owner on
+   2026-12-23: not selected.
    Selecting it would be the cautious choice if you do not want to rely on Google's wording.
 3. The disclosure covers only the latest Cast SDK. The app pins
    `play-services-cast-framework:23.0.0`. Read the disclosure again whenever that version changes.

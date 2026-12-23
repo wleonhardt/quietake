@@ -18,12 +18,13 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
 
 ## 2. Store listing (owner approves, agent has drafted)
 
-- Approve or edit the English text, declarations and Data safety answers in
-  `plans/store-listing.md`. One choice is open: "Device or other IDs".
+- Done 2026-12-23: the owner approved the English text, declarations and Data
+  safety answers in `plans/store-listing.md`, with "Device or other IDs" not
+  selected.
 - Approve the artwork in `build/store-artwork/` (ignored by git; remake it with
   the steps in `plans/store-listing.md` if the folder is gone).
-- Spanish, French and German listing text is a draft. Either have a native
-  speaker read it or publish English only.
+- Done 2026-12-23: the listing is published in English only. The Spanish,
+  French and German drafts wait for a later release.
 
 ## 3. Source ready (agent)
 

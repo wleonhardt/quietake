@@ -3,15 +3,13 @@
 ## Open
 
 - Store release timing remains undecided.
-- Translations (de, es, fr) of every in-app wording draft and of the store listing (`plans/store-listing.md`) need native review. The English wording was accepted by the owner on 2026-11-18.
+- Translations (de, es, fr) of every in-app wording draft need native review. The store listing translations are not used for 1.0.0 (English only, owner 2026-12-23) and need the same review before a later release. The English wording was accepted by the owner on 2026-11-18.
 - iOS export compliance: `ITSAppUsesNonExemptEncryption` is not set, so every App Store Connect upload will ask. The app encrypts the user's own files with libsodium; whether that is exempt is a legal statement for the owner to make.
 - Viewer paging (review item R33): the viewer moves to the next capture with a vertical swipe, on purpose and with tests. Other photo apps page sideways and close on swipe down. Keep vertical, or switch?
 - Decision 029: look at the generated gray icon on a real launcher.
 - NAS restore dry run: the agent shell still sees `bw` locked; unlock it (the agent never types the master password) and hand over an empty test folder.
 - Real-device checks nobody has done yet: the saved photo size after decision 034, a tile tap and "Open with" while the plain icon is on, pinch zoom, the flash button, biometric unlock once decision 033's second part is built.
 - Biometric binding (decision 043, part 2; review item R59b): not built. It replaces the app's own fingerprint or face prompt with the keystore's, on both platforms, and cannot be checked on an emulator or simulator. Do you want it built now, with you checking unlock, cancel, a newly enrolled finger and "off" on an Android phone and an iPhone before it is merged? Default: wait for that check.
-
-- Play listing draft (`plans/store-listing.md`): approve or edit the English listing text and the Data safety answers. One choice still needs you: whether to select "Device or other IDs" for the Cast SDK (default: no, Google says its logs hold no traceable identifier).
 
 ## Resolved
 
@@ -20,6 +18,7 @@
   - Policy draft H (decision 030): approved and published in `assets/privacy-policy.json` and `website/app-privacy.html` (updated date December 23, 2026).
   - Recovery key check wording (decision 042) and Setup welcome and restore wording (decision 046): approved as built.
   - Recovery key screen on a small phone: leave it as it is.
+  - Play listing (`plans/store-listing.md`): the English text and the Data safety answers are approved; "Device or other IDs" is not selected; the listing is published in English only.
   - Lock as a key boundary (R90): wait for running saves and imports, then drop the key; asked how to build it, the owner chose "drop key, keep screens" over closing the whole session. Built the same day.
   - A backup sync that is running when the app locks keeps the key until that sync ends, like a save or an import; it is not stopped at lock. This is what was built.
 
