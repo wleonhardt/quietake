@@ -2,7 +2,8 @@
 
 Status: the English listing text and the Data safety answers were approved by the owner on
 2026-12-23, with "Device or other IDs" not selected. The listing is published in English only;
-the translations below stay drafts and are not entered. Drafted 2026-12-14. Nothing here has
+the translations below stay drafts and are not entered. The owner approved the artwork (store
+icon, feature graphic, eight screenshots) the same day. Drafted 2026-12-14. Nothing here has
 been entered in Play Console. The agent has not seen the Console, so field names and limits
 follow Google's public help pages as read on 2026-12-14.
 

@@ -21,8 +21,11 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
 - Done 2026-12-23: the owner approved the English text, declarations and Data
   safety answers in `plans/store-listing.md`, with "Device or other IDs" not
   selected.
-- Approve the artwork in `build/store-artwork/` (ignored by git; remake it with
-  the steps in `plans/store-listing.md` if the folder is gone).
+- Done 2026-12-23: the owner approved the store icon, the feature graphic and
+  the eight screenshots in `build/store-artwork/`. That folder is ignored by
+  git and exists only on the owner's computer: copy it somewhere safe before
+  cleaning the build folder, or remake it with the steps in
+  `plans/store-listing.md`.
 - Done 2026-12-23: the listing is published in English only. The Spanish,
   French and German drafts wait for a later release.
 
