@@ -9,22 +9,13 @@ use Play Console. Facts that were not checked are marked "not verified".
 
 ## 1. Decisions that change the app (owner)
 
-Settle these first, because each can change code or policy text and a later
-change means a new build. They are described in `plans/open-questions.md`.
+Answered on 2026-12-23 (recorded in `plans/open-questions.md`): keep the 21 EFF
+recovery words; policy draft H approved and published; the wording of decisions
+042 and 046 approved; the recovery key screen stays as it is.
 
-- Recovery key words: keep 21 EFF words or switch to 24 BIP39 words. This is the
-  key people write down, so it cannot change after release without care.
-- Lock as a key boundary (R90): choose an option.
-- Policy draft H (decision 030): the policy and the website still say PNG share
-  copies keep their metadata, which is no longer true.
-- Wording for the recovery key check (decision 042) and Setup welcome
-  (decision 046).
-- Recovery key screen on a small phone: "I saved it" is below the fold and the
-  words wrap unevenly. Both follow from decisions 038 and 041; see the open
-  question.
-
-After the answers, the agent implements them, runs the checks in
-`plans/development-process.md` and merges to `main`.
+One answer still needs work before the release build: lock as a key boundary
+(R90), option (a), close the session only after running saves and imports
+finish. It is not built. `plans/next-up.md` says what it touches.
 
 ## 2. Store listing (owner approves, agent has drafted)
 
