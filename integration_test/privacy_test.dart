@@ -139,10 +139,12 @@ void main() {
       );
 
   Future<void> scrollToLicense(WidgetTester tester, Finder license) async {
-    final scrollable = find.descendant(
-      of: find.byKey(Keys.licensesPage),
-      matching: find.byType(Scrollable),
-    ).first;
+    final scrollable = find
+        .descendant(
+          of: find.byKey(Keys.licensesPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     final position = tester.state<ScrollableState>(scrollable).position;
     position.jumpTo(position.minScrollExtent);
     await tester.pump();

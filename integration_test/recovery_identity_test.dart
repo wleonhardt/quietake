@@ -50,6 +50,10 @@ void main() {
 
       try {
         await tester.pumpWidget(app.widget());
+        // The vault drops its key behind the lock, so take the text first.
+        final ownRecovery = app.session.store.exportRecovery(
+          app.vault.masterKeyForTests,
+        );
         await tap(Keys.lockNow);
         await tap(Keys.lockRecovery);
         expect(
@@ -78,10 +82,7 @@ void main() {
         (await app.session.store.unlockWithPasscode('identity-test-old'))
             .dispose();
         expect(await app.vault.list(), isEmpty);
-        await enter(
-          Keys.setupRecoveryKey,
-          app.session.store.exportRecovery(app.vault.masterKeyForTests),
-        );
+        await enter(Keys.setupRecoveryKey, ownRecovery);
         await enter(Keys.setupPasscode, 'identity-test-new');
         await enter(Keys.setupConfirm, 'identity-test-new');
         await tap(Keys.setupSubmit);
