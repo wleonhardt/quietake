@@ -46,7 +46,11 @@ class Vault {
     (bytes) => crypto.sodium.crypto.genericHash(message: bytes, key: _tagKey),
   );
 
-  SecureKey get _key => _masterKey ?? (throw const VaultLockedException());
+  SecureKey get _key => _disposed
+      ? (throw const VaultLockedException())
+      : _masterKey ?? (throw const VaultLockedException());
+
+  var _disposed = false;
 
   bool get hasKey => _masterKey != null;
 
@@ -57,6 +61,7 @@ class Vault {
 
   void _leave() {
     if (--_busy == 0) {
+      if (_disposed) _free();
       _idle?.complete();
       _idle = null;
     }
@@ -93,6 +98,7 @@ class Vault {
   /// Frees the master key unless work is running. Disposing a key that a
   /// running operation still reads would be a use after free.
   bool dropKey() {
+    if (_disposed) return true;
     if (_busy != 0) return false;
     _masterKey?.dispose();
     _masterKey = null;
@@ -102,6 +108,10 @@ class Vault {
   /// Takes ownership of [key]. A key that is not this vault's is disposed and
   /// refused.
   bool takeKey(SecureKey key) {
+    if (_disposed) {
+      key.dispose();
+      return false;
+    }
     final current = _masterKey;
     if (current != null) {
       if (!identical(key, current)) key.dispose();
@@ -191,6 +201,7 @@ class Vault {
 
   /// Binds recovery to this live session without exporting either key.
   bool matchesKey(SecureKey candidate) {
+    if (_disposed) return false;
     if (identical(candidate, _masterKey)) return true;
     return crypto.sodium.memcmp(_tag(candidate), _keyTag);
   }
@@ -395,7 +406,16 @@ class Vault {
   @visibleForTesting
   SecureKey get masterKeyForTests => _key;
 
+  /// Nothing new starts after this. Keys are freed at once when the vault is
+  /// idle, and otherwise when the running work ends: that work still reads
+  /// the key, and freeing it earlier would be a use after free.
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    if (_busy == 0) _free();
+  }
+
+  void _free() {
     _masterKey?.dispose();
     _masterKey = null;
     _tagKey.dispose();

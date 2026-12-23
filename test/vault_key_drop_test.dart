@@ -101,6 +101,21 @@ void main() {
     expect(got, big);
   });
 
+  test('closing a busy vault lets the running read finish', () async {
+    final big = List<int>.generate(300000, (i) => i % 251);
+    final file = await capture('big.jpg', big);
+    final read = vault.readAll(file);
+    // Let the read start, then close the vault before its header is open.
+    await Future<void>.delayed(Duration.zero);
+    vault.dispose();
+    expect(await read, big);
+    await expectLater(
+      vault.readAll(file),
+      throwsA(isA<VaultLockedException>()),
+    );
+    expect(vault.matchesKey(key), isFalse);
+  });
+
   test('a failed step does not leave the vault busy for ever', () async {
     await expectLater(
       vault.whileBusy<void>(() async => throw StateError('failed')),
