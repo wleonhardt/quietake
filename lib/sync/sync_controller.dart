@@ -102,7 +102,9 @@ class SyncController extends ChangeNotifier {
           'New sync since last check. Check again for the current snapshot.';
     }
     _again = true;
-    return _running ??= _drain().whenComplete(() => _running = null);
+    return _running ??= vault
+        .whileBusy(_drain)
+        .whenComplete(() => _running = null);
   }
 
   Future<void> verify() {
@@ -112,7 +114,9 @@ class SyncController extends ChangeNotifier {
     _verifyAgain = true;
     verificationCurrent = false;
     verificationResult = 'Backup check queued…';
-    final running = _running ??= _drain().whenComplete(() => _running = null);
+    final running = _running ??= vault
+        .whileBusy(_drain)
+        .whenComplete(() => _running = null);
     notifyListeners();
     return running;
   }

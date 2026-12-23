@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -10,6 +11,13 @@ import '../crypto/vault_crypto.dart';
 import '../library/private_catalog.dart';
 import 'file_name.dart';
 
+/// The vault has dropped its key behind the lock screen (review item R90).
+class VaultLockedException implements Exception {
+  const VaultLockedException();
+  @override
+  String toString() => 'The vault is locked';
+}
+
 class PhotoTooLargeException extends FormatException {
   const PhotoTooLargeException()
     : super('Photo too large to preview. Share a copy to open it elsewhere.');
@@ -18,22 +26,103 @@ class PhotoTooLargeException extends FormatException {
 /// The on-device vault: a master key and a directory
 /// of `.shtr` containers in the app's private documents folder.
 class Vault {
-  Vault(this.crypto, this._masterKey, this.dir);
+  Vault(this.crypto, SecureKey masterKey, this.dir) : _masterKey = masterKey {
+    _keyTag = _tag(masterKey);
+  }
 
   static const maxPhotoBytes = 32 * 1024 * 1024;
 
   final VaultCrypto crypto;
-  final SecureKey _masterKey;
+  SecureKey? _masterKey;
   final Directory dir;
   late final catalog = PrivateCatalog(this);
 
+  /// Recognises the vault's key while the key itself is gone: a keyed hash
+  /// under a random key that never leaves this object.
+  late final SecureKey _tagKey = crypto.sodium.secureRandom(32);
+  late final Uint8List _keyTag;
+
+  Uint8List _tag(SecureKey key) => key.runUnlockedSync(
+    (bytes) => crypto.sodium.crypto.genericHash(message: bytes, key: _tagKey),
+  );
+
+  SecureKey get _key => _masterKey ?? (throw const VaultLockedException());
+
+  bool get hasKey => _masterKey != null;
+
+  var _busy = 0;
+  Completer<void>? _idle;
+
+  void _enter() => _busy++;
+
+  void _leave() {
+    if (--_busy == 0) {
+      _idle?.complete();
+      _idle = null;
+    }
+  }
+
+  /// Keeps the key while [work] runs. Saves, imports and backups that take
+  /// several steps wrap all of them, so a lock cannot drop the key half way.
+  Future<T> whileBusy<T>(Future<T> Function() work) async {
+    _enter();
+    try {
+      return await work();
+    } finally {
+      _leave();
+    }
+  }
+
+  /// Keeps the key until the returned function is called, for work that has
+  /// no single future, such as a running recording.
+  void Function() hold() {
+    _enter();
+    var held = true;
+    return () {
+      if (held) {
+        held = false;
+        _leave();
+      }
+    };
+  }
+
+  /// Completes when nothing holds the key in use.
+  Future<void> get idle =>
+      _busy == 0 ? Future.value() : (_idle ??= Completer<void>()).future;
+
+  /// Frees the master key unless work is running. Disposing a key that a
+  /// running operation still reads would be a use after free.
+  bool dropKey() {
+    if (_busy != 0) return false;
+    _masterKey?.dispose();
+    _masterKey = null;
+    return true;
+  }
+
+  /// Takes ownership of [key]. A key that is not this vault's is disposed and
+  /// refused.
+  bool takeKey(SecureKey key) {
+    final current = _masterKey;
+    if (current != null) {
+      if (!identical(key, current)) key.dispose();
+      return true;
+    }
+    if (!matchesKey(key)) {
+      key.dispose();
+      return false;
+    }
+    _masterKey = key;
+    return true;
+  }
+
   /// Encrypts in-memory metadata without a plaintext file. Callers serialize
   /// writes to each destination; interrupted siblings are never authoritative.
-  Future<void> writeMetadata(File out, List<int> bytes) async {
+  Future<void> writeMetadata(File out, List<int> bytes) => whileBusy(() async {
+    final key = _key;
     final staging = File('${out.path}.part');
     final sink = staging.openWrite();
     try {
-      await sink.addStream(crypto.encrypt(Stream.value(bytes), _masterKey));
+      await sink.addStream(crypto.encrypt(Stream.value(bytes), key));
       await sink.flush();
       await sink.close();
       await _publish(staging, out);
@@ -43,7 +132,7 @@ class Vault {
       } catch (_) {}
       if (await staging.exists()) await staging.delete();
     }
-  }
+  });
 
   /// Durable replace: fsync the staged bytes, then rename over [out]. An
   /// IOSink flush alone only hands data to the OS, so power loss after the
@@ -86,28 +175,24 @@ class Vault {
 
   /// Atomically writes a container without taking ownership of its source.
   /// Capture finalization retains that source until durable publication succeeds.
-  Future<File> encryptFile(File plain, File out) async {
+  Future<File> encryptFile(File plain, File out) => whileBusy(() async {
+    final key = _key;
     final staging = File('${out.path}.part');
     try {
       if (await plain.length() == 0) {
         throw const FormatException('Camera returned an empty capture');
       }
-      await crypto.encryptFile(plain, staging, _masterKey);
+      await crypto.encryptFile(plain, staging, key);
       return await _publish(staging, out);
     } finally {
       if (await staging.exists()) await staging.delete();
     }
-  }
+  });
 
   /// Binds recovery to this live session without exporting either key.
   bool matchesKey(SecureKey candidate) {
     if (identical(candidate, _masterKey)) return true;
-    if (candidate.length != _masterKey.length) return false;
-    return _masterKey.runUnlockedSync(
-      (expected) => candidate.runUnlockedSync(
-        (actual) => crypto.sodium.memcmp(expected, actual),
-      ),
-    );
+    return crypto.sodium.memcmp(_tag(candidate), _keyTag);
   }
 
   /// Plaintext bytes of [container], held in memory. Photos only.
@@ -303,14 +388,39 @@ class Vault {
     File out,
     Uint8List publicKey,
     SecureKey secretKey,
-  ) => pending.publish(sealed, out, publicKey, secretKey, _masterKey);
+  ) =>
+      whileBusy(() => pending.publish(sealed, out, publicKey, secretKey, _key));
 
   /// Exposed for tests that build containers with a custom chunk size.
   @visibleForTesting
-  SecureKey get masterKeyForTests => _masterKey;
+  SecureKey get masterKeyForTests => _key;
 
-  void dispose() => _masterKey.dispose();
+  void dispose() {
+    _masterKey?.dispose();
+    _masterKey = null;
+    _tagKey.dispose();
+  }
 
-  Stream<List<int>> read(File container) =>
-      crypto.decrypt(container.openRead(), _masterKey);
+  /// The master key only opens the container header, so the vault counts as
+  /// busy until the first plaintext arrives and no longer.
+  Stream<List<int>> read(File container) async* {
+    final key = _key;
+    _enter();
+    var counted = true;
+    void release() {
+      if (counted) {
+        counted = false;
+        _leave();
+      }
+    }
+
+    try {
+      await for (final chunk in crypto.decrypt(container.openRead(), key)) {
+        release();
+        yield chunk;
+      }
+    } finally {
+      release();
+    }
+  }
 }
