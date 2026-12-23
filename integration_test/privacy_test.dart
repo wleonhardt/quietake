@@ -459,7 +459,6 @@ void main() {
       reason: 'Native departure must protect routes before hidden or paused',
     );
     expect(await photo.readAsBytes(), encrypted);
-    expect(await app.vault.readAll(photo), fixtureBytes('tiny.jpg'));
     await until(
       tester,
       () =>
@@ -471,6 +470,8 @@ void main() {
     expect(has(Keys.lockPasscode), isTrue);
     app.auth.answer = true;
     await unlock(tester);
+    // The vault has no key behind the lock; read the photo after unlocking.
+    expect(await app.vault.readAll(photo), fixtureBytes('tiny.jpg'));
     expect(has(Keys.viewerPhoto), isTrue);
     expect(app.session.cast.isCasting, isFalse);
     await tester.pumpWidget(const SizedBox());
