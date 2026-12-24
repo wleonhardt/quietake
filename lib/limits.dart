@@ -13,3 +13,7 @@ const maxBackupCaptures = 40000;
 
 /// Size of a server folder listing that sync and restore will read.
 const maxListingBytes = 64 * 1024 * 1024;
+
+/// Capture-to-server name pairs the Android background uploader takes
+/// (decision 048): half for captures still waiting, half for deleted ones.
+const maxBackgroundNames = 40000;

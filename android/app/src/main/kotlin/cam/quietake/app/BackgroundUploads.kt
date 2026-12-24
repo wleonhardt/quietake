@@ -53,7 +53,7 @@ class BackgroundConfig(private val context: Context) {
             generateKey()
         }
     }
-    fun read(source: File = file, limit: Int = 65536): JSONObject? {
+    fun read(source: File = file, limit: Int = MAX_CONNECTION_BYTES): JSONObject? {
         if (!source.exists()) return null
         require(source.length() in 29..limit)
         val bytes = source.readBytes()
@@ -61,7 +61,7 @@ class BackgroundConfig(private val context: Context) {
         cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
         return JSONObject(String(cipher.doFinal(bytes.copyOfRange(12, bytes.size)), Charsets.UTF_8))
     }
-    fun write(config: JSONObject, target: File = file, limit: Int = 65536) {
+    fun write(config: JSONObject, target: File = file, limit: Int = MAX_CONNECTION_BYTES) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key())
         val pending = if (target == file) File(directory, "connection.pending") else File(target.path + ".pending")
@@ -87,6 +87,10 @@ class BackgroundConfig(private val context: Context) {
     fun status(value: String) {
         context.getSharedPreferences("background-backup-status", Context.MODE_PRIVATE)
             .edit().putString("state", value).putLong("time", System.currentTimeMillis()).apply()
+    }
+    companion object {
+        /** Room for [BackgroundUploads.MAX_REMOTE_NAMES] name pairs (decision 048). */
+        const val MAX_CONNECTION_BYTES = 8 * 1024 * 1024
     }
 }
 
@@ -157,6 +161,8 @@ class BackgroundUploads(private val context: Context) {
     companion object {
         private const val ONCE = "quietake-background-once"
         private const val PERIODIC = "quietake-background-periodic"
+        /** What the app sends at most: lib/limits.dart, maxBackgroundNames (decision 048). */
+        const val MAX_REMOTE_NAMES = 40000
     }
     fun handle(call: MethodCall, result: MethodChannel.Result) {
         // Cancellation must reach network I/O before waiting for the gate.
@@ -235,7 +241,7 @@ class BackgroundUploads(private val context: Context) {
         data.put("generation", MessageDigest.getInstance("SHA-256")
             .digest(target.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) })
         data.optJSONObject("remoteNames")?.let { o ->
-            require(o.length() <= 20000)
+            require(o.length() <= MAX_REMOTE_NAMES)
             o.keys().forEach { local ->
                 require(BackgroundTransfer.validName(local) && local.endsWith(".shtr"))
                 val remote = o.getString(local)
