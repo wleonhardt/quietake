@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quietake/keys.dart';
 import 'package:quietake/l10n/l10n.dart';
@@ -163,6 +164,23 @@ void main() {
       tester.widget<IconButton>(find.byKey(Keys.lockedShutter)).onPressed,
       isNull,
     );
+  });
+
+  testWidgets('closing the locked camera restores dark status bar icons', (
+    tester,
+  ) async {
+    final b = await boot(tester, pair: true);
+    addTearDown(() => CameraPlatform.instance = b.previous);
+    await openLockedCamera(tester);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(Keys.lockedShutter), findsNothing);
+    // The lock screen is light here; white icons would not show on it.
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
   });
 
   testWidgets('leaving the app closes the locked camera', (tester) async {
