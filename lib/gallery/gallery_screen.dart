@@ -1280,10 +1280,9 @@ class _TileState extends State<_Tile> {
     _preview = null;
   }
 
-  void _onLock() => setState(() {
-    _release(widget);
-    _hold();
-  });
+  // Only lets go here. The next build asks again, in the same zone in which
+  // the builder below listens.
+  void _onLock() => setState(() => _release(widget));
 
   @override
   void didUpdateWidget(covariant _Tile oldWidget) {
@@ -1304,11 +1303,14 @@ class _TileState extends State<_Tile> {
   // The key follows the request, so a tile that gave up its preview keeps
   // no copy of it in the builder's last snapshot.
   @override
-  Widget build(BuildContext context) => FutureBuilder<MediaPreview>(
-    key: ObjectKey(_preview ?? widget.item.name),
-    future: _preview,
-    builder: _buildTile,
-  );
+  Widget build(BuildContext context) {
+    if (_preview == null) _hold();
+    return FutureBuilder<MediaPreview>(
+      key: ObjectKey(_preview ?? widget.item.name),
+      future: _preview,
+      builder: _buildTile,
+    );
+  }
 
   Widget _buildTile(BuildContext context, AsyncSnapshot<MediaPreview> snap) {
     final item = widget.item;

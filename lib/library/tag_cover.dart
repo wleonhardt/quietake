@@ -51,10 +51,9 @@ class _CaptureThumbState extends State<CaptureThumb> {
     _preview = null;
   }
 
-  void _onLock() => setState(() {
-    _release();
-    _hold();
-  });
+  // Only lets go here. The next build asks again, in the same zone in which
+  // the builder below listens.
+  void _onLock() => setState(_release);
 
   @override
   void dispose() {
@@ -64,7 +63,12 @@ class _CaptureThumbState extends State<CaptureThumb> {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
+  Widget build(BuildContext context) {
+    if (_preview == null) _hold();
+    return _build();
+  }
+
+  Widget _build() => SizedBox.square(
     dimension: widget.size,
     child: ClipRRect(
       borderRadius: BorderRadius.circular(6),

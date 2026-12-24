@@ -660,10 +660,9 @@ class _PhotoPageState extends State<_PhotoPage> {
     _bytes = widget.vault.readAll(widget.item.file);
   }
 
-  void _onLock() => setState(() {
-    _bytes = null;
-    if (!widget.behindLock.value) _read();
-  });
+  // Only lets go here. The next build reads again, in the same zone in
+  // which the builder below listens.
+  void _onLock() => setState(() => _bytes = null);
 
   // Ignore rounding near minimum zoom so ordinary paging reliably returns.
   void _onTransform() {
@@ -696,7 +695,12 @@ class _PhotoPageState extends State<_PhotoPage> {
   );
 
   @override
-  Widget build(BuildContext context) => FutureBuilder(
+  Widget build(BuildContext context) {
+    if (_bytes == null && !widget.behindLock.value) _read();
+    return _build(context);
+  }
+
+  Widget _build(BuildContext context) => FutureBuilder(
     // The key follows the read, so the last snapshot keeps no bytes of a
     // read the page has given up.
     key: ObjectKey(_bytes ?? widget.item.name),
