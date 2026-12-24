@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -109,11 +108,18 @@ void main() {
       final input = InputFileStream(archive.path);
       try {
         for (final h in (ZipDirectory()..read(input)).fileHeaders) {
+          // The local header's own lengths: its extra field need not match
+          // the central directory's.
+          final local = ByteData.sublistView(
+            good,
+            h.localHeaderOffset,
+            h.localHeaderOffset + 30,
+          );
           final start =
               h.localHeaderOffset +
               30 +
-              utf8.encode(h.filename).length +
-              (h.extraField?.length ?? 0);
+              local.getUint16(26, Endian.little) +
+              local.getUint16(28, Endian.little);
           payloads.add((start, h.compressedSize));
         }
       } finally {
