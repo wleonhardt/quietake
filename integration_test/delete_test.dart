@@ -138,12 +138,16 @@ void main() {
       await tap(tester, Keys.viewerCast);
       await tap(tester, Keys.castDevice(0));
       await until(tester, () => app.session.cast.isCasting);
+      // The cast turns the screen; aim the taps after the turn.
+      await until(tester, () => screenIsLandscape(tester));
       await tap(tester, delete);
       await tap(tester, confirm);
       await until(
         tester,
         () => find.byKey(Keys.galleryEmpty).evaluate().isNotEmpty,
       );
+      // Deleting stopped the cast; let the screen turn back before the next case.
+      await until(tester, () => screenTurnedBack(tester));
       await until(tester, () => !app.session.sync.isSyncing);
       expect(await video.exists(), isFalse);
       expect(await app.vault.list(), isEmpty);

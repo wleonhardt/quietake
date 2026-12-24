@@ -56,6 +56,9 @@ void main() {
         });
         late Directory dir;
         late Session session;
+        // The vault frees its key behind the lock (R90), so the unlocks below
+        // use a copy taken before any lock.
+        late SecureKey unlockKey;
         final backend = _DelayedDisconnectBackend();
         final auth = FakeAuthenticator(isAvailable: false, answer: false);
         await tester.runAsync(() async {
@@ -74,6 +77,7 @@ void main() {
             cast: CastController(vault, backend),
             store: store,
           );
+          unlockKey = vault.masterKeyForTests.copy();
         });
         addTearDown(() async {
           await tester.pumpWidget(const SizedBox());
@@ -82,7 +86,8 @@ void main() {
           await tester.runAsync(() async {
             await session.server.close();
             session.cast.dispose();
-            session.vault.masterKeyForTests.dispose();
+            unlockKey.dispose();
+            session.vault.dispose();
             await dir.delete(recursive: true);
           });
           await tester.pump();
@@ -153,7 +158,7 @@ void main() {
           expect(find.byKey(Keys.lockUnlock).hitTestable(), findsOneWidget);
           tester
               .widget<LockScreen>(find.byType(LockScreen))
-              .onUnlocked(session.vault.masterKeyForTests.copy());
+              .onUnlocked(unlockKey.copy());
           await tester.pump();
         }
         camerasReady.complete([]);
@@ -237,7 +242,7 @@ void main() {
         expect(find.byKey(Keys.lockUnlock).hitTestable(), findsOneWidget);
         tester
             .widget<LockScreen>(find.byType(LockScreen))
-            .onUnlocked(session.vault.masterKeyForTests.copy());
+            .onUnlocked(unlockKey.copy());
         await tester.pump();
         expect(find.byKey(Keys.gallerySettings).hitTestable(), findsOneWidget);
         expect(
@@ -285,7 +290,7 @@ void main() {
         expect(backend.loadedUrl, isNull);
         tester
             .widget<LockScreen>(find.byType(LockScreen))
-            .onUnlocked(session.vault.masterKeyForTests.copy());
+            .onUnlocked(unlockKey.copy());
         await tester.pump();
         expect(find.byKey(Keys.gallerySettings).hitTestable(), findsOneWidget);
         expect(frameworkHandlesBack, isTrue);

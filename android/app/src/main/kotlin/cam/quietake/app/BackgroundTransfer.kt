@@ -50,6 +50,8 @@ class BackgroundTransfer(
     private var etag: String? = null
 
     companion object {
+        /** Twice the app's library index limit (lib/limits.dart), as the recovery tool reads (decision 048). */
+        const val MAX_CATALOG_BYTES = 16L * 1024 * 1024
         fun digest(file: File, check: () -> Unit = {}): String = file.inputStream().use { input ->
             val hash = MessageDigest.getInstance("SHA-256")
             val buffer = ByteArray(65536)
@@ -196,9 +198,9 @@ class BackgroundTransfer(
     fun run(): Int {
         try {
             checkIdentity()
-            if (!regular(catalog) || catalog.length() > 4 * 1024 * 1024) throw BackgroundConflict()
+            if (!regular(catalog) || catalog.length() > MAX_CATALOG_BYTES) throw BackgroundConflict()
             val localHash = digest(catalog, ::check)
-            val remoteHash = remoteDigest("quietake.catalog", 4 * 1024 * 1024)
+            val remoteHash = remoteDigest("quietake.catalog", MAX_CATALOG_BYTES)
             if (remoteHash == null || remoteHash != ownership && remoteHash != localHash) throw BackgroundConflict()
             // A legacy collection is a read-only migration source, even if a
             // matching new catalog was copied into it after foreground setup.
@@ -246,7 +248,7 @@ class BackgroundTransfer(
             val snapshot = File(owned.parentFile, "catalog.snapshot")
             try {
                 catalog.copyTo(snapshot, overwrite = true)
-                if (snapshot.length() > 4 * 1024 * 1024) throw BackgroundConflict()
+                if (snapshot.length() > MAX_CATALOG_BYTES) throw BackgroundConflict()
                 val hash = digest(snapshot, ::check)
                 if (hash != remoteHash) {
                     // Destination ETag makes a concurrent remote change fail closed.
