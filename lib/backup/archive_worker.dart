@@ -254,7 +254,14 @@ void _checkAuthentication(
   String password,
 ) {
   final extra = ByteData.sublistView(header.extraField ?? Uint8List(0));
-  if (extra.lengthInBytes != 11 ||
+  // Archives written with archive 4.7 or later carry a 9-byte modification
+  // time field ("UT") after the AES field. Nothing else may follow it.
+  final hasTime =
+      extra.lengthInBytes == 20 &&
+      extra.getUint16(11, Endian.little) == 0x5455 &&
+      extra.getUint16(13, Endian.little) == 5 &&
+      extra.getUint8(15) == 1;
+  if ((extra.lengthInBytes != 11 && !hasTime) ||
       extra.getUint16(0, Endian.little) != 0x9901 ||
       extra.getUint16(2, Endian.little) != 7 ||
       extra.getUint16(4, Endian.little) != 1 ||
