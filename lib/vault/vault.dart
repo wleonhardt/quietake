@@ -91,6 +91,11 @@ class Vault {
     };
   }
 
+  /// Runs [work] with the master key and keeps the key until it ends. For
+  /// key material that is sealed under the master key itself.
+  Future<T> withKey<T>(Future<T> Function(SecureKey key) work) =>
+      whileBusy(() => work(_key));
+
   /// Completes when nothing holds the key in use.
   Future<void> get idle =>
       _busy == 0 ? Future.value() : (_idle ??= Completer<void>()).future;
@@ -113,15 +118,16 @@ class Vault {
       return false;
     }
     final current = _masterKey;
-    if (current != null) {
-      if (!identical(key, current)) key.dispose();
-      return true;
-    }
+    if (identical(key, current)) return true;
     if (!matchesKey(key)) {
       key.dispose();
       return false;
     }
-    _masterKey = key;
+    if (current != null) {
+      key.dispose();
+    } else {
+      _masterKey = key;
+    }
     return true;
   }
 

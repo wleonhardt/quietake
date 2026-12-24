@@ -19,20 +19,29 @@ class PendingKeyStore {
 
   File get file => File('${dir.path}/vault.pendingkey.json');
 
-  /// The public key, or null when no valid file exists.
-  Future<Uint8List?> publicKey() async => (await _read())?.publicKey;
+  /// The public key, or null when no valid file exists or it cannot be read
+  /// right now.
+  Future<Uint8List?> publicKey() async {
+    try {
+      return (await _read())?.publicKey;
+    } on FileSystemException {
+      return null;
+    }
+  }
 
   /// Creates the pair when missing or when its secret does not open with
   /// [masterKey] (the vault key was replaced, so older pending files could not
-  /// be published anyway). An existing valid pair is kept.
+  /// be published anyway). An existing valid pair is kept. A file that cannot
+  /// be read throws instead: replacing the pair would strand every capture
+  /// sealed to the old one.
   Future<void> ensure(SecureKey masterKey) async {
     final current = await _read();
     if (current != null) {
       try {
         (await _open(current, masterKey)).dispose();
         return;
-      } on Object {
-        // Falls through to a new pair.
+      } on SodiumException {
+        // Sealed under another master key: falls through to a new pair.
       }
     }
     final pair = sodium.crypto.box.keyPair();
@@ -85,9 +94,16 @@ class PendingKeyStore {
   Future<SecureKey> _open(_Stored s, SecureKey masterKey) async =>
       _openSync(s, masterKey);
 
+  /// Null when the file is missing or is not a key file. A read error throws.
   Future<_Stored?> _read() async {
+    final Uint8List bytes;
     try {
-      final j = jsonDecode(await file.readAsString());
+      bytes = await file.readAsBytes();
+    } on PathNotFoundException {
+      return null;
+    }
+    try {
+      final j = jsonDecode(utf8.decode(bytes));
       if (j is! Map || j['v'] != 1) return null;
       final pub = base64Decode(j['publicKey'] as String);
       final nonce = base64Decode(j['nonce'] as String);

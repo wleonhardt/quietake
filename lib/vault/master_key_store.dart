@@ -384,7 +384,12 @@ class MasterKeyStore {
       // Off by default: nothing is written until Settings turns it on.
       if (await hasCachedKey) await _cache(key);
     } catch (_) {
-      await _storage.delete(key: cacheName);
+      try {
+        await _storage.delete(key: cacheName);
+      } catch (_) {
+        // A keystore that refuses everything holds no key to go stale, and
+        // must not stop the passcode or the recovery key from opening the vault.
+      }
     }
   }
 
