@@ -28,6 +28,7 @@ import 'recording_progress.dart';
 import 'video_setting.dart';
 import '../library/tag_picker.dart';
 import '../library/albums_screen.dart';
+import '../vault/vault.dart';
 
 /// Camera-first screen: shutter encrypts straight into the vault. With a
 /// TV connected, the phone is held in landscape and every capture is shown
@@ -121,11 +122,21 @@ class _CaptureScreenState extends State<CaptureScreen>
     WidgetsBinding.instance.addObserver(this);
     widget.session.cast.addListener(_onCast);
     widget.session.vault.catalog.addListener(_onCatalog);
-    widget.session.takeLockedPublished().then(_noticeLockedPublished);
+    if (widget.active) _noticeLockedCaptures();
     BurstSetting.load().then((size) {
       if (mounted) setState(() => _burstSize = size);
     });
     _init();
+  }
+
+  /// After every unlock: what became of the lock screen captures.
+  void _noticeLockedCaptures() {
+    widget.session.takeLockedPublished().then(_noticeLockedPublished);
+    widget.session.lockedFailed.then((failed) {
+      if (failed > 0 && mounted) {
+        setState(() => _status = _l10n.camPendingSave);
+      }
+    });
   }
 
   /// Tells the owner that photos taken on the lock screen camera are now in
@@ -281,6 +292,8 @@ class _CaptureScreenState extends State<CaptureScreen>
             ].join(' ');
             unawaited(widget.session.sync.sync());
           }
+        } on VaultLockedException {
+          // A lock got here first; the next unlock opens the camera again.
         } catch (_) {
           _status = _l10n.camPendingCheckFailed;
         }
@@ -366,6 +379,7 @@ class _CaptureScreenState extends State<CaptureScreen>
   void didUpdateWidget(covariant CaptureScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.active == widget.active) return;
+    if (widget.active) _noticeLockedCaptures();
     if (widget.active && _foreground) {
       _resumeCamera();
     } else {

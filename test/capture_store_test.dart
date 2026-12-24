@@ -218,6 +218,24 @@ void main() {
     },
   );
 
+  test('a vault without its key leaves a published capture alone', () async {
+    final item = await pending('2099-locked');
+    await vault.encryptFile(item.plain, item.out);
+    final bytes = await item.out.readAsBytes();
+    expect(vault.dropKey(), isTrue);
+    await expectLater(captures.recover(), throwsA(isA<VaultLockedException>()));
+    expect(await item.out.readAsBytes(), bytes);
+    expect(await item.plain.exists(), isTrue);
+  });
+
+  test('recovery keeps the vault key until it ends', () async {
+    await pending('2099-held');
+    final running = captures.recover();
+    expect(vault.dropKey(), isFalse);
+    expect((await running).recovered, 1);
+    expect(vault.dropKey(), isTrue);
+  });
+
   test('interrupted cleanup preserves published converted bytes', () async {
     final item = await pending('2099-published');
     final converted = await File('${root.path}/prepared').writeAsBytes([4, 5]);

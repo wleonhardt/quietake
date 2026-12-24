@@ -3,10 +3,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quietake/camera/capture_screen.dart';
 import 'package:quietake/cast/cast_controller.dart';
 import 'package:quietake/crypto/vault_crypto.dart';
 import 'package:quietake/keys.dart';
+import 'package:quietake/lock/lock_screen.dart';
 import 'package:quietake/main.dart';
 import 'package:quietake/media/media_server.dart';
 import 'package:quietake/session.dart';
@@ -29,6 +32,12 @@ class _CachedStore extends MasterKeyStore {
   Future<SecureKey?> cachedKey() async => key.copy();
 }
 
+/// A receiver whose disconnect call never returns.
+class _SilentCast extends FakeCastBackend {
+  @override
+  Future<void> disconnect() => Completer<void>().future;
+}
+
 void main() {
   late SodiumSumo sodium;
   setUpAll(() async => sodium = await SodiumSumoInit.init());
@@ -36,6 +45,7 @@ void main() {
   Future<({Session session, File capture})> boot(
     WidgetTester tester, {
     SecureKey? storeKey,
+    FakeCastBackend? backend,
   }) async {
     final key = sodium.crypto.secretBox.keygen();
     late Directory dir;
@@ -47,7 +57,7 @@ void main() {
       session = Session(
         vault: vault,
         server: await MediaServer.start(vault),
-        cast: CastController(vault, FakeCastBackend()),
+        cast: CastController(vault, backend ?? FakeCastBackend()),
         store: _CachedStore(sodium, storeKey ?? key),
       );
       capture = await vault.ingestAs(
@@ -121,6 +131,81 @@ void main() {
       () async => bytes = await app.session.vault.readAll(app.capture),
     );
     expect(bytes, [1, 2, 3]);
+  });
+
+  testWidgets('the key is dropped although the receiver never answers', (
+    tester,
+  ) async {
+    final app = await boot(tester, backend: _SilentCast());
+    await lock(tester);
+    expect(find.byKey(Keys.lockBiometric), findsOneWidget);
+    expect(app.session.vault.hasKey, isFalse);
+  });
+
+  testWidgets('a lock while the vault is still opening drops the key', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final key = sodium.crypto.secretBox.keygen();
+    addTearDown(key.dispose);
+    late Directory dir;
+    await tester.runAsync(
+      () async =>
+          dir = await Directory.systemTemp.createTemp('quietake-lock-start'),
+    );
+    const paths = MethodChannel('plugins.flutter.io/path_provider');
+    const camera = MethodChannel('plugins.flutter.io/camera');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(paths, (_) async => dir.path);
+    messenger.setMockMethodCallHandler(
+      camera,
+      (call) async => call.method == 'availableCameras' ? <Object?>[] : null,
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      messenger.setMockMethodCallHandler(paths, null);
+      messenger.setMockMethodCallHandler(camera, null);
+      await tester.runAsync(() => dir.delete(recursive: true));
+    });
+    await tester.pumpWidget(
+      QuietakeApp(
+        store: _CachedStore(sodium, key),
+        auth: FakeAuthenticator(isAvailable: false),
+        castBackend: FakeCastBackend(),
+      ),
+    );
+    await tester.pump();
+    tester.widget<LockScreen>(find.byType(LockScreen)).onUnlocked(key.copy());
+    // The owner leaves while the vault is still opening.
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    final screen = find.byType(CaptureScreen, skipOffstage: false);
+    bool held() =>
+        screen.evaluate().isEmpty ||
+        tester.widget<CaptureScreen>(screen).session.vault.hasKey;
+    for (var i = 0; i < 150 && held(); i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    expect(screen, findsOneWidget);
+    expect(tester.widget<CaptureScreen>(screen).active, isFalse);
+    expect(held(), isFalse);
   });
 
   test('a running save keeps the key until it ends', () async {

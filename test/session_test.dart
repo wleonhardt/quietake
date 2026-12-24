@@ -219,4 +219,39 @@ void main() {
       await dir.delete(recursive: true);
     }
   });
+
+  test('unlocking a running session publishes captures sealed during the '
+      'lock', () async {
+    final sodium = await SodiumSumoInit.init();
+    final dir = await Directory.systemTemp.createTemp(
+      'quietake-session-relock',
+    );
+    final key = sodium.crypto.secretBox.keygen();
+    final again = key.copy();
+    final session = await Session.start(
+      MasterKeyStore(sodium, dir),
+      key,
+      FakeCastBackend(),
+      vaultDir: dir,
+    );
+    try {
+      expect(await session.takeLockedPublished(), 0);
+      await session.dropKeyWhenIdle(() => true);
+      expect(session.vault.hasKey, isFalse);
+      final locked = LockedCaptureStore(PendingCrypto(sodium), dir);
+      await locked.save(
+        await File('${dir.path}/c.jpg').writeAsBytes([7, 7, 7]),
+        extension: 'jpg',
+        publicKey: (await PendingKeyStore(sodium, dir).publicKey())!,
+      );
+      expect(session.unlock(again), isTrue);
+      expect(await session.takeLockedPublished(), 1);
+      expect(await locked.count(), 0);
+      expect(await session.vault.list(), hasLength(1));
+      expect(await session.lockedFailed, 0);
+    } finally {
+      await session.close();
+      await dir.delete(recursive: true);
+    }
+  });
 }

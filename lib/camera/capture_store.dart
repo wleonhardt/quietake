@@ -108,7 +108,18 @@ class CaptureStore {
   /// Authenticated camera open retries pending saves without requiring the NAS.
   /// [unnormalized] counts published videos that skipped or failed receiver
   /// normalization; the caller warns about TV playback and never auto-casts.
+  ///
+  /// The vault keeps its key for the whole pass, and a vault without its key
+  /// throws before anything is read: a container that cannot be opened for
+  /// lack of the key must never be taken for a damaged one.
   Future<({int recovered, int pending, int unnormalized})> recover({
+    Directory? cameraCache,
+    Future<File> Function(File)? prepare,
+  }) => vault.withKey(
+    (_) => _recover(cameraCache: cameraCache, prepare: prepare),
+  );
+
+  Future<({int recovered, int pending, int unnormalized})> _recover({
     Directory? cameraCache,
     Future<File> Function(File)? prepare,
   }) async {

@@ -28,7 +28,10 @@ void main() {
     final first = await store.publicKey();
     Process.runSync('chmod', ['000', store.file.path]);
     addTearDown(() => Process.runSync('chmod', ['600', store.file.path]));
-    await expectLater(store.ensure(master), throwsA(isA<FileSystemException>()));
+    await expectLater(
+      store.ensure(master),
+      throwsA(isA<FileSystemException>()),
+    );
     expect(await store.publicKey(), isNull);
     Process.runSync('chmod', ['600', store.file.path]);
     expect(await store.publicKey(), first);

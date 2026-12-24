@@ -77,6 +77,19 @@ void main() {
     expect(server.files.keys.where((n) => n.endsWith('.shtr')), hasLength(1));
   });
 
+  test('a recovery operation keeps the vault key until it ends', () async {
+    await settings.save();
+    final entered = Completer<void>(), release = Completer<void>();
+    final operation = controller.recoveryOperation((_) async {
+      entered.complete();
+      await release.future;
+    });
+    await entered.future;
+    expect(vault.dropKey(), isFalse);
+    release.complete();
+    await operation;
+  });
+
   test('saving settings reports busy during recovery', () async {
     final entered = Completer<void>(), release = Completer<void>();
     final operation = controller.recoveryOperation((_) async {

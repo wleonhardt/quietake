@@ -162,17 +162,19 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
       if (!_locked || !autoPrompt) _autoPrompt = autoPrompt;
       _locked = true;
     });
-    await stopped;
+    // Before the cast session has ended: a receiver that never answers must
+    // not keep the key in memory.
     final session = _session;
-    if (session != null) {
-      // Not awaited: a running save or import may take a while.
-      unawaited(
-        session.dropKeyWhenIdle(
-          () => mounted && _locked && identical(session, _session),
-        ),
-      );
-    }
+    if (session != null) _dropKeyBehindLock(session);
+    await stopped;
   }
+
+  /// Not awaited: a running save or import may take a while.
+  void _dropKeyBehindLock(Session session) => unawaited(
+    session.dropKeyWhenIdle(
+      () => mounted && _locked && identical(session, _session),
+    ),
+  );
 
   Future<void> _backgroundLock() async {
     final exists = _hasKeyfile == true || await widget.store.hasKeyfile;
@@ -249,6 +251,8 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
         }
       });
       _updateIdle();
+      // A lock that arrived while the vault was opening found no session.
+      if (_locked) _dropKeyBehindLock(s);
       s.sync.sync();
     } catch (_) {
       // Session.start disposed the key. Setup and restore commit the keyfile
