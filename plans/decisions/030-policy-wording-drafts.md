@@ -73,7 +73,7 @@ Section: Your vault, optional import paragraph. Approved by the owner as written
 
 Facts checked in code: the switch is off whenever the Import screen opens, and the native pickers walk subfolders only when it is on. Not verified on a real folder tree. Publish before a release that ships the switch.
 
-## H. PNG share copies lose their metadata (proposed 2026-11-18, awaiting the owner)
+## H. PNG share copies lose their metadata (proposed 2026-11-18; approved by the owner and published 2026-12-23)
 
 Section: Optional sharing. The owner decided on 2026-11-18 that PNG copies lose their metadata
 too; the app does this from that date. The published policy still says the opposite in two

@@ -104,6 +104,9 @@ class _CaptureScreenState extends State<CaptureScreen>
   Future<void>? _orienting;
   Future<void>? _releasing;
 
+  /// Keeps the vault key while a recording runs, so a lock saves it first.
+  void Function()? _recordingHold;
+
   /// Set once the recording is live: the platform has written its first data.
   DateTime? _recordStarted;
   Completer<void>? _firstData;
@@ -394,7 +397,10 @@ class _CaptureScreenState extends State<CaptureScreen>
     if (mounted && _foreground && widget.active) await _init();
   }
 
-  Future<void> _releaseCamera() async {
+  Future<void> _releaseCamera() =>
+      widget.session.vault.whileBusy(_releaseCameraHeld);
+
+  Future<void> _releaseCameraHeld() async {
     await _initializing;
     await _operation;
     await _orienting;
@@ -408,6 +414,7 @@ class _CaptureScreenState extends State<CaptureScreen>
     } finally {
       _timer?.cancel();
       _recording = false;
+      _recordingHold?.call();
       _privacy?.hold(this, false);
       // Detach the preview before disposing its controller so queued frames
       // cannot rebuild a CameraPreview against an already-disposed camera.
@@ -425,6 +432,7 @@ class _CaptureScreenState extends State<CaptureScreen>
     _focusRingTimer?.cancel();
     _countdownTimer?.cancel();
     _statusTimer?.cancel();
+    _recordingHold?.call();
     _privacy?.hold(this, false);
     _foreground = false;
     ++_cameraEpoch;
@@ -471,7 +479,8 @@ class _CaptureScreenState extends State<CaptureScreen>
     }
     setState(() => _busy = true);
     final orientation = _orienting;
-    return _operation = () async {
+    // The whole step holds the vault key: a lock waits for the save.
+    return _operation = widget.session.vault.whileBusy(() async {
       try {
         await orientation;
         await action();
@@ -483,7 +492,7 @@ class _CaptureScreenState extends State<CaptureScreen>
         _busy = false;
         if (mounted) setState(() {});
       }
-    }();
+    });
   }
 
   /// Focuses and meters on the tapped point. Devices that cannot do it keep
@@ -732,6 +741,7 @@ class _CaptureScreenState extends State<CaptureScreen>
       unawaited(_recordedData?.cancel());
       _recordedData = null;
       _recordingTagIds = {};
+      _recordingHold?.call();
       _privacy?.hold(this, false);
       _timer?.cancel();
     }
@@ -790,6 +800,7 @@ class _CaptureScreenState extends State<CaptureScreen>
         _recording = true;
         _firstData = firstData;
         _recordedData = subscription;
+        _recordingHold = widget.session.vault.hold();
         _privacy?.hold(this, true);
         unawaited(firstData.future.then((_) => _goLive(firstData)));
         if (mounted) setState(() {});

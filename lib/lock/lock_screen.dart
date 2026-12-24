@@ -286,6 +286,17 @@ class _LockScreenState extends State<LockScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // No app bar sets the status bar icons here, so the locked camera's white
+    // ones would stay after it closes.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: Theme.of(context).brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: _body(l10n),
+    );
+  }
+
+  Widget _body(AppLocalizations l10n) {
     return Scaffold(
       body: FormBody(
         centered: true,
