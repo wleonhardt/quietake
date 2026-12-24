@@ -456,7 +456,7 @@ void main() {
         call,
       ) async {
         if (call.method == 'requestMicrophone') return true;
-        expect(call.method, 'prepareVideo');
+        expectSync(call.method, 'prepareVideo');
         original = await File((call.arguments as Map)['path'] as String)
             .readAsBytes();
         throw PlatformException(code: 'video_preparation');
@@ -522,7 +522,7 @@ void main() {
           call,
         ) async {
           if (call.method == 'requestMicrophone') return true;
-          expect(call.method, 'prepareVideo');
+          expectSync(call.method, 'prepareVideo');
           final source = File((call.arguments as Map)['path'] as String);
           debugPrint('RESUME capture bytes=${await source.length()}');
           preparing.complete();

@@ -183,8 +183,8 @@ void main() {
       ) async {
         if (call.method == 'save') {
           final file = File((call.arguments as Map)['path'] as String);
-          expect(await file.exists(), isTrue);
-          expect(await file.length(), greaterThan(22));
+          expectSync(await file.exists(), isTrue);
+          expectSync(await file.length(), greaterThan(22));
           await file.copy(external.path);
           sends++;
           return true;

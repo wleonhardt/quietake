@@ -115,7 +115,7 @@ void main() {
             sent.add(bytes);
           } else {
             // A PNG copy is rebuilt from its pixels, without metadata.
-            expect(bytes.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
+            expectSync(bytes.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
           }
         }
         return '';
@@ -196,9 +196,9 @@ void main() {
           // PNG is rebuilt from its pixels.
           final bytes = await File(paths[i]).readAsBytes();
           if (mimes[i] == 'image/png') {
-            expect(bytes.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
+            expectSync(bytes.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
           } else {
-            expect(
+            expectSync(
               bytes,
               mimes[i] == 'image/jpeg'
                   ? withoutMetadata(fixtureBytes(fixture))
