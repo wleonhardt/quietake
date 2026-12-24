@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bounded, scrollable content for the app's finite forms and instructions.
 class FormBody extends StatelessWidget {
