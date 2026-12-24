@@ -1,7 +1,7 @@
 import '../test_support/integration_binding.dart';
 import '../test_support/library_controls.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quietake/keys.dart';

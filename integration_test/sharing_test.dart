@@ -4,7 +4,7 @@ import '../test_support/library_controls.dart';
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -115,7 +115,7 @@ void main() {
             sent.add(bytes);
           } else {
             // A PNG copy is rebuilt from its pixels, without metadata.
-            expect(bytes.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
+            expectSync(bytes.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
           }
         }
         return '';
@@ -196,9 +196,9 @@ void main() {
           // PNG is rebuilt from its pixels.
           final bytes = await File(paths[i]).readAsBytes();
           if (mimes[i] == 'image/png') {
-            expect(bytes.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
+            expectSync(bytes.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
           } else {
-            expect(
+            expectSync(
               bytes,
               mimes[i] == 'image/jpeg'
                   ? withoutMetadata(fixtureBytes(fixture))

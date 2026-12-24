@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -456,7 +456,7 @@ void main() {
         call,
       ) async {
         if (call.method == 'requestMicrophone') return true;
-        expect(call.method, 'prepareVideo');
+        expectSync(call.method, 'prepareVideo');
         original = await File((call.arguments as Map)['path'] as String)
             .readAsBytes();
         throw PlatformException(code: 'video_preparation');
@@ -522,7 +522,7 @@ void main() {
           call,
         ) async {
           if (call.method == 'requestMicrophone') return true;
-          expect(call.method, 'prepareVideo');
+          expectSync(call.method, 'prepareVideo');
           final source = File((call.arguments as Map)['path'] as String);
           debugPrint('RESUME capture bytes=${await source.length()}');
           preparing.complete();

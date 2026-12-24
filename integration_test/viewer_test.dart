@@ -5,7 +5,7 @@ import '../test_support/viewer_gestures.dart';
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -437,13 +437,13 @@ void main() {
         if (mime == 'image/jpeg') {
           // Location and metadata are removed by default, so the copy may be
           // smaller than the stored original but is still the same JPEG.
-          expect(bytes.sublist(0, 3), [255, 216, 255]);
-          expect(
+          expectSync(bytes.sublist(0, 3), [255, 216, 255]);
+          expectSync(
             bytes.length,
             lessThanOrEqualTo(fixtureBytes('tiny.jpg').length),
           );
         } else {
-          expect(bytes, fixtureBytes('tiny.mp4'));
+          expectSync(bytes, fixtureBytes('tiny.mp4'));
         }
         sent.add(mime);
         final cache = await Directory('${temp.path}/share_plus').create();

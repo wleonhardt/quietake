@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -183,8 +183,8 @@ void main() {
       ) async {
         if (call.method == 'save') {
           final file = File((call.arguments as Map)['path'] as String);
-          expect(await file.exists(), isTrue);
-          expect(await file.length(), greaterThan(22));
+          expectSync(await file.exists(), isTrue);
+          expectSync(await file.length(), greaterThan(22));
           await file.copy(external.path);
           sends++;
           return true;

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +53,7 @@ void main() {
       await tester.runAsync(() async {
         await session.server.close();
         session.cast.dispose();
-        session.vault.masterKeyForTests.dispose();
+        session.vault.dispose();
         await dir.delete(recursive: true);
       });
     });
