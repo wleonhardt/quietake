@@ -185,7 +185,8 @@ void main() {
     expect(has(Keys.viewerPhoto), isFalse);
     expect(app.auth.reasons.length, prompts);
     await unlock(tester);
-    expect(has(Keys.viewerPhoto), isTrue);
+    // The photo page reads its file again after an unlock (K4).
+    await until(tester, () => has(Keys.viewerPhoto));
     await tap(tester, Keys.viewerControls);
     expect(has(Keys.viewerShare), isTrue);
     await tester.binding.handlePopRoute();
@@ -474,7 +475,7 @@ void main() {
     await unlock(tester);
     // The vault has no key behind the lock; read the photo after unlocking.
     expect(await app.vault.readAll(photo), fixtureBytes('tiny.jpg'));
-    expect(has(Keys.viewerPhoto), isTrue);
+    await until(tester, () => has(Keys.viewerPhoto));
     expect(app.session.cast.isCasting, isFalse);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 500));
