@@ -1,6 +1,6 @@
 # 042 Setup asks for one word of the saved recovery key
 
-Status: accepted as the default 2026-11-18 (review item R49; the owner has not seen the wording).
+Status: accepted as the default 2026-11-18 (review item R49). The owner approved the wording on 2026-12-23.
 Built.
 
 ## Problem

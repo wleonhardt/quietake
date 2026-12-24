@@ -72,6 +72,27 @@ class Session {
     await cast.stop();
   }
 
+  /// Behind the lock screen the vault gives up its master key once nothing
+  /// is saving, importing or syncing (review item R90). The screens stay; the
+  /// key comes back through [unlock]. [stillLocked] ends the wait after an
+  /// unlock.
+  Future<void> dropKeyWhenIdle(bool Function() stillLocked) async {
+    while (stillLocked() && vault.hasKey) {
+      await vault.idle;
+      if (stillLocked() && vault.dropKey()) previews.clear();
+    }
+  }
+
+  /// Gives the vault its key back and owns [key] from here on. False when the
+  /// key is not this vault's; it is disposed.
+  bool unlock(SecureKey key) {
+    final had = vault.hasKey;
+    if (!vault.takeKey(key)) return false;
+    // A preview that failed to load without the key must not stay cached.
+    if (!had) previews.clear();
+    return true;
+  }
+
   Future<void> close() async {
     await cast.stop();
     cast.dispose();
@@ -104,7 +125,10 @@ class Session {
       // Key pair and publication of captures taken while locked (decision
       // 028). Not awaited so unlock never waits for it; a failure or a key
       // disposed by an early lock leaves the work for the next unlock.
-      final published = _publishLocked(store, key, vault).catchError((_) => 0);
+      final opened = vault;
+      final published = opened
+          .whileBusy(() => _publishLocked(store, key, opened))
+          .catchError((_) => 0);
       return Session(
         vault: vault,
         server: await MediaServer.start(vault),
