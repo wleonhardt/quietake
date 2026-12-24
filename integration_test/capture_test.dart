@@ -441,6 +441,8 @@ void main() {
     }
     await tester.tap(find.byKey(Keys.captureCast));
     await pumpUntil(tester, () async => !app.session.cast.isCasting);
+    // Let the screen turn back before the next case taps.
+    await pumpUntil(tester, () async => screenTurnedBack(tester));
 
     // Plaintext temp files are gone.
     final cacheLeft = await (await getTemporaryDirectory())
@@ -509,6 +511,7 @@ void main() {
       } finally {
         binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
         await app.session.cast.stop();
+        await pumpUntil(tester, () async => screenTurnedBack(tester));
       }
     },
     skip: !Platform.isAndroid,
@@ -632,7 +635,11 @@ void main() {
             channel,
             null,
           );
+          // The shutter tap below must not be aimed while the screen turns:
+          // let the cast's turn finish, stop, and let it turn back.
+          await pumpUntil(tester, () async => screenIsLandscape(tester));
           await app.session.cast.stop();
+          await pumpUntil(tester, () async => screenTurnedBack(tester));
         }
         expect(
           (await vault.list()).length,

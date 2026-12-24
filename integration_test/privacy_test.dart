@@ -362,6 +362,8 @@ void main() {
         VaultItem(video),
       );
       await app.session.cast.show(VaultItem(video));
+      // The cast turns the screen; later taps are aimed after the turn.
+      await until(tester, () => screenIsLandscape(tester));
       await tester.pump(const Duration(milliseconds: 500));
       if (Platform.isIOS) {
         final cover = await ScreenPrivacy.channel.invokeMapMethod<String, bool>(
@@ -382,6 +384,11 @@ void main() {
       await until(
         tester,
         () => has(Keys.lockPasscode) && !player.value.isPlaying,
+      );
+      // The lock stopped the cast and the screen turns back; tap after it.
+      await until(
+        tester,
+        () => !app.session.cast.isCasting && screenTurnedBack(tester),
       );
       await until(tester, () => has(Keys.lockBiometric));
       await tap(tester, Keys.lockBiometric);
@@ -421,6 +428,8 @@ void main() {
     await app.session.cast.start(app.backend.available.first, VaultItem(photo));
     await app.session.cast.show(VaultItem(photo));
     expect(app.session.cast.isCasting, isTrue);
+    // The cast turns the screen; later taps are aimed after the turn.
+    await until(tester, () => screenIsLandscape(tester));
     app.auth.answer = false;
     addTearDown(() => app.auth.answer = true);
     final prompts = app.auth.reasons.length;
@@ -472,6 +481,8 @@ void main() {
     );
     expect(has(Keys.lockPasscode), isTrue);
     app.auth.answer = true;
+    // The lock stopped the cast and the screen turns back; tap after it.
+    await until(tester, () => screenTurnedBack(tester));
     await unlock(tester);
     // The vault has no key behind the lock; read the photo after unlocking.
     expect(await app.vault.readAll(photo), fixtureBytes('tiny.jpg'));
