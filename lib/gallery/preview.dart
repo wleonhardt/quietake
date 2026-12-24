@@ -42,7 +42,9 @@ class PreviewCache {
       _ready[item.name] = hit;
       return Future.value(hit);
     }
-    return _pending.putIfAbsent(item.name, () => _read(item));
+    // ignore(): a tile may let go before its builder listens, and a load
+    // nobody waits for must not fail as an uncaught error.
+    return _pending.putIfAbsent(item.name, () => _read(item)..ignore());
   }
 
   Future<MediaPreview> _read(VaultItem item) async {

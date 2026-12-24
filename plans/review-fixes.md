@@ -155,4 +155,8 @@ A review of `lib/vault`, `lib/session.dart`, `lib/main.dart` and the callers tha
 - K8 complete: The key drop waited for the cast session to end. It is now scheduled first, so a receiver that never answers cannot keep the key in memory. Test in `lock_key_drop_test`.
 - K9 complete: The vault accepted any key while it still held its own. Every candidate is now checked against the key tag. Test in `vault_key_drop_test`.
 
-Not reviewed in this pass: `lib/backup`, `lib/crypto` beyond the container reader, and the native bridges.
+A second review the same day read the fixes themselves (the diff of branch `claude/dev-loop-6`) and found four gaps in them. Each fix has a host test that failed first.
+
+- K10 complete: K4 depended on a rebuild, and a paused app gets no frames, so after a lock caused by leaving the app the open photo and the thumbnails stayed decoded until the owner came back. The lock now builds one frame itself when the platform sends none (`_enterLock` in `lib/main.dart`). Test in `lock_key_drop_test`. Not measured on a phone: no memory image was taken, and the test binding runs that frame differently from a device.
+- K11 complete: A gallery tile or tag cover could ask for a preview and let go again before its builder listened, and the abandoned load then failed as an uncaught error. This failed the Android device test `import_test`. The cache now marks such a load as safe to drop. Test in `preview_cache_test`.
+- K12 complete: Lock screen captures published at an unlock did not appear in a library that was already open, and were not uploaded until some other event started a sync. The session now starts a sync when a pass has published something; the end of that sync is what makes an open library read the vault again. This replaces the limit noted under K3. Test in `session_test`.

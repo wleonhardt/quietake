@@ -3,6 +3,7 @@ import 'l10n/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sodium/sodium_sumo.dart';
@@ -162,6 +163,13 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
       if (!_locked || !autoPrompt) _autoPrompt = autoPrompt;
       _locked = true;
     });
+    // A paused app gets no frames, and a screen only lets go of a decoded
+    // photo or thumbnail when it is rebuilt: build once now, without one.
+    final scheduler = SchedulerBinding.instance;
+    if (!scheduler.framesEnabled &&
+        scheduler.schedulerPhase == SchedulerPhase.idle) {
+      scheduler.scheduleWarmUpFrame();
+    }
     // Before the cast session has ended: a receiver that never answers must
     // not keep the key in memory.
     final session = _session;

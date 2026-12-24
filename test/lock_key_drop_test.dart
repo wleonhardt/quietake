@@ -143,6 +143,30 @@ void main() {
     expect(bytes, [1, 2, 3]);
   });
 
+  testWidgets('a lock in the background rebuilds the screens without waiting '
+      'for a frame', (tester) async {
+    await boot(tester);
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    // No pump: a paused app gets no frames from the platform, and screens
+    // only let go of decoded media when they are rebuilt.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    final camera = find.byType(CaptureScreen, skipOffstage: false);
+    expect(tester.widget<CaptureScreen>(camera).active, isFalse);
+  });
+
   testWidgets('the key is dropped although the receiver never answers', (
     tester,
   ) async {
@@ -211,6 +235,9 @@ void main() {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
+      // A paused app schedules no frames; the test needs one to see the
+      // session through the widget tree.
+      tester.binding.scheduleForcedFrame();
       await tester.pump();
     }
     expect(screen, findsOneWidget);

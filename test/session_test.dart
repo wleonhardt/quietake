@@ -250,8 +250,13 @@ void main() {
         extension: 'jpg',
         publicKey: (await PendingKeyStore(sodium, dir).publicKey())!,
       );
+      var syncs = 0;
+      session.sync.addListener(() => syncs++);
       expect(session.unlock(again), isTrue);
       expect(await session.takeLockedPublished(), 1);
+      // A sync follows: it backs the capture up, and its end is what makes
+      // an open library read the vault again.
+      expect(syncs, greaterThan(0));
       expect(await locked.count(), 0);
       expect(await session.vault.list(), hasLength(1));
       expect(await session.lockedFailed, 0);

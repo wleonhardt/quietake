@@ -34,6 +34,14 @@ class Session {
            ),
        sync = SyncController(vault, useRandomNames: randomRemoteNames) {
     vault.catalog.addListener(_catalogChanged);
+    _locked = _locked.then(_published);
+  }
+
+  /// A lock screen capture that reached the library is backed up at once. The
+  /// end of that sync also makes an open library read the vault again.
+  LockedPublication _published(LockedPublication result) {
+    if (result.published > 0) unawaited(sync.sync());
+    return result;
   }
 
   void _catalogChanged() {
@@ -104,7 +112,7 @@ class Session {
     // a time; a count nobody has shown yet is carried over.
     final carried = !_lockedTaken;
     _locked = _locked.then((before) async {
-      final now = await _publishLocked(store, vault);
+      final now = _published(await _publishLocked(store, vault));
       return (
         published: now.published + (carried ? before.published : 0),
         failed: now.failed,

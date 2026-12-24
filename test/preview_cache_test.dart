@@ -70,6 +70,18 @@ void main() {
     cache.dispose();
   });
 
+  test('a request given up before anyone listens fails quietly', () async {
+    final cache = PreviewCache((_) => preview(1));
+    final item = VaultItem(File('a.jpg.shtr'));
+    // A tile asks and lets go again before its builder subscribes: an
+    // uncaught error here would fail this test.
+    cache.get(item);
+    cache.release(item);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(cache.retainedBytes, 0);
+    cache.dispose();
+  });
+
   test(
     'previews deduplicate, evict oldest bytes and clear on dispose',
     () async {
