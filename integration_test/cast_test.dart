@@ -116,6 +116,8 @@ void main() {
       tester,
       () => app.session.cast.isCasting && app.backend.loadedUrl != null,
     );
+    // The cast turns the screen; the swipe below is aimed after the turn.
+    await pumpUntil(tester, () => screenIsLandscape(tester));
     await pumpUntil(
       tester,
       () => find.byKey(Keys.viewerCastState).evaluate().isNotEmpty,

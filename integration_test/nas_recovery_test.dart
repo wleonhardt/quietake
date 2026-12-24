@@ -274,6 +274,11 @@ void main() {
       );
       await enter(tester, Keys.lockPasscode, 'recovery-local-passcode');
       await tap(tester, Keys.lockUnlock);
+      // The passcode check takes a moment; tap once the lock screen is gone.
+      await until(
+        tester,
+        () => find.byKey(Keys.lockPasscode).evaluate().isEmpty,
+      );
       await tap(tester, Keys.nasChangeConfirm);
       await tester.pump(const Duration(seconds: 1));
       expect(dav.files.containsKey(MasterKeyStore.recoveryBoxName), isFalse);

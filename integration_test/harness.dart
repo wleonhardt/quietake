@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import '../test_support/test_vault.dart';
 
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quietake/cast/cast_controller.dart';
@@ -63,3 +66,16 @@ class TestApp {
     await session.close();
   }
 }
+
+/// Starting a cast turns the screen to landscape (`_onCast` in
+/// `lib/camera/capture_screen.dart`), also while another screen is on top.
+/// Measured on 2026-12-24: the turn ends up to a second after the cast is
+/// reported started (emulator), so a tap or gesture aimed before it lands
+/// where the target was in portrait. Wait for this before the next gesture.
+bool screenIsLandscape(WidgetTester tester) =>
+    tester.view.physicalSize.width > tester.view.physicalSize.height;
+
+/// After a cast stops, Android turns back to the way the device is held
+/// (about 0.8 s on the emulator); the iOS simulator stays as it is.
+bool screenTurnedBack(WidgetTester tester) =>
+    !Platform.isAndroid || !screenIsLandscape(tester);

@@ -70,6 +70,8 @@ void main() {
         await until(() => find.byKey(Keys.preview).evaluate().isNotEmpty);
         await app.session.cast.start(app.backend.available.first, null);
         await until(() => camera.entered.isCompleted);
+        // The cast turns the screen; aim the tap after the turn.
+        await until(() => screenIsLandscape(tester));
         await tester.tap(find.byKey(Keys.videoToggle));
         await tester.pump(const Duration(milliseconds: 500));
         expect(
@@ -96,6 +98,8 @@ void main() {
         if (!camera.finish.isCompleted) camera.finish.complete();
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(milliseconds: 500));
+        // Let the screen turn back before the next case taps.
+        await until(() => screenTurnedBack(tester));
         await app.close();
         platform.CameraPlatform.instance = original;
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
