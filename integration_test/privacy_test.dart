@@ -139,10 +139,12 @@ void main() {
       );
 
   Future<void> scrollToLicense(WidgetTester tester, Finder license) async {
-    final scrollable = find.descendant(
-      of: find.byKey(Keys.licensesPage),
-      matching: find.byType(Scrollable),
-    ).first;
+    final scrollable = find
+        .descendant(
+          of: find.byKey(Keys.licensesPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     final position = tester.state<ScrollableState>(scrollable).position;
     position.jumpTo(position.minScrollExtent);
     await tester.pump();
@@ -324,9 +326,10 @@ void main() {
             .where((f) => !before.contains(f.path))
             .toList();
       }
+      // The vault drops its key once the recording is saved; unlock to read.
+      await unlock(tester);
       final head = await app.vault.read(added.single).first;
       expect(String.fromCharCodes(head.sublist(4, 8)), 'ftyp');
-      await unlock(tester);
     }
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 500));
@@ -458,7 +461,6 @@ void main() {
       reason: 'Native departure must protect routes before hidden or paused',
     );
     expect(await photo.readAsBytes(), encrypted);
-    expect(await app.vault.readAll(photo), fixtureBytes('tiny.jpg'));
     await until(
       tester,
       () =>
@@ -470,6 +472,8 @@ void main() {
     expect(has(Keys.lockPasscode), isTrue);
     app.auth.answer = true;
     await unlock(tester);
+    // The vault has no key behind the lock; read the photo after unlocking.
+    expect(await app.vault.readAll(photo), fixtureBytes('tiny.jpg'));
     expect(has(Keys.viewerPhoto), isTrue);
     expect(app.session.cast.isCasting, isFalse);
     await tester.pumpWidget(const SizedBox());

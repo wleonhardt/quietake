@@ -1,6 +1,6 @@
 # 046 First run starts with a choice, and restore has its own page
 
-Status: accepted as the default 2026-11-18 (review item R51; the owner has not seen the wording).
+Status: accepted as the default 2026-11-18 (review item R51). The owner approved the wording on 2026-12-23.
 Built.
 
 ## Problem

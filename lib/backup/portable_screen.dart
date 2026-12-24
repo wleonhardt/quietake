@@ -136,7 +136,16 @@ class _PortableScreenState extends State<PortableScreen>
   }
 
   /// [dryRun] checks the selected ZIP with the recovery key and restores nothing.
-  Future<void> _run({bool dryRun = false}) async {
+  Future<void> _run({bool dryRun = false}) {
+    final vault = widget.session?.vault;
+    // Saving the export opens a system dialog, which locks the app; the vault
+    // keeps its key until the export ends.
+    return vault == null
+        ? _runHeld(dryRun: dryRun)
+        : vault.whileBusy(() => _runHeld(dryRun: dryRun));
+  }
+
+  Future<void> _runHeld({bool dryRun = false}) async {
     if (_busy) return;
     if (_portableBusy) {
       _status((l10n) => l10n.portableStillFinishing);
