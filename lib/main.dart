@@ -163,6 +163,15 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
       _locked = true;
     });
     await stopped;
+    final session = _session;
+    if (session != null) {
+      // Not awaited: a running save or import may take a while.
+      unawaited(
+        session.dropKeyWhenIdle(
+          () => mounted && _locked && identical(session, _session),
+        ),
+      );
+    }
   }
 
   Future<void> _backgroundLock() async {
@@ -202,7 +211,13 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
     if (_session == null && _hasKeyfile == true && _openingKey == null) {
       _start(key);
     } else {
-      if (!identical(key, _openingKey)) key.dispose();
+      final session = _session;
+      if (session == null) {
+        if (!identical(key, _openingKey)) key.dispose();
+      } else if (!session.unlock(key)) {
+        // Not this vault's key: stay locked.
+        return;
+      }
       setState(() => _locked = false);
       _session?.sync.sync();
     }
