@@ -22,6 +22,29 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
+  test('a key file that cannot be read is kept, not replaced', () async {
+    final master = vault.generateMasterKey();
+    await store.ensure(master);
+    final first = await store.publicKey();
+    Process.runSync('chmod', ['000', store.file.path]);
+    addTearDown(() => Process.runSync('chmod', ['600', store.file.path]));
+    await expectLater(
+      store.ensure(master),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(await store.publicKey(), isNull);
+    Process.runSync('chmod', ['600', store.file.path]);
+    expect(await store.publicKey(), first);
+    (await store.secretKey(master)).dispose();
+  });
+
+  test('a pair sealed under another master key is replaced', () async {
+    await store.ensure(vault.generateMasterKey());
+    final first = await store.publicKey();
+    await store.ensure(vault.generateMasterKey());
+    expect(await store.publicKey(), isNot(first));
+  });
+
   test('without a file there is no public key', () async {
     expect(await store.publicKey(), isNull);
   });

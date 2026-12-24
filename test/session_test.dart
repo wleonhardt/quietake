@@ -67,7 +67,8 @@ void main() {
     final sodium = await SodiumSumoInit.init();
     final crypto = VaultCrypto(sodium);
     final dir = await Directory.systemTemp.createTemp('quietake-session');
-    final vault = Vault(crypto, crypto.generateMasterKey(), dir);
+    final key = crypto.generateMasterKey();
+    final vault = Vault(crypto, key.copy(), dir);
     final backend = FakeCastBackend();
     final session = Session(
       vault: vault,
@@ -93,7 +94,12 @@ void main() {
       expect(session.previews.retainedBytes, 0);
       expect(session.cast.isCasting, isFalse);
       if (lan != null) expect(backend.connected, isNull);
-      // Still usable after unlock.
+      // Behind the lock a finished load is thrown away, not cached.
+      await expectLater(session.previews.get(photo), throwsStateError);
+      session.previews.release(photo);
+      expect(session.previews.retainedBytes, 0);
+      // Usable again after unlock.
+      expect(session.unlock(key), isTrue);
       await session.previews.get(photo);
       expect(session.previews.retainedBytes, greaterThan(0));
     } finally {
@@ -214,6 +220,46 @@ void main() {
       expect(await session.takeLockedPublished(), 1);
       // The notice is given once per session.
       expect(await session.takeLockedPublished(), 0);
+    } finally {
+      await session.close();
+      await dir.delete(recursive: true);
+    }
+  });
+
+  test('unlocking a running session publishes captures sealed during the '
+      'lock', () async {
+    final sodium = await SodiumSumoInit.init();
+    final dir = await Directory.systemTemp.createTemp(
+      'quietake-session-relock',
+    );
+    final key = sodium.crypto.secretBox.keygen();
+    final again = key.copy();
+    final session = await Session.start(
+      MasterKeyStore(sodium, dir),
+      key,
+      FakeCastBackend(),
+      vaultDir: dir,
+    );
+    try {
+      expect(await session.takeLockedPublished(), 0);
+      await session.dropKeyWhenIdle(() => true);
+      expect(session.vault.hasKey, isFalse);
+      final locked = LockedCaptureStore(PendingCrypto(sodium), dir);
+      await locked.save(
+        await File('${dir.path}/c.jpg').writeAsBytes([7, 7, 7]),
+        extension: 'jpg',
+        publicKey: (await PendingKeyStore(sodium, dir).publicKey())!,
+      );
+      var syncs = 0;
+      session.sync.addListener(() => syncs++);
+      expect(session.unlock(again), isTrue);
+      expect(await session.takeLockedPublished(), 1);
+      // A sync follows: it backs the capture up, and its end is what makes
+      // an open library read the vault again.
+      expect(syncs, greaterThan(0));
+      expect(await locked.count(), 0);
+      expect(await session.vault.list(), hasLength(1));
+      expect(await session.lockedFailed, 0);
     } finally {
       await session.close();
       await dir.delete(recursive: true);

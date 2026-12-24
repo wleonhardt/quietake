@@ -29,20 +29,51 @@ class _CaptureThumbState extends State<CaptureThumb> {
   late final VaultItem _item = VaultItem(
     File('${widget.session.vault.dir.path}/${widget.name}'),
   );
-  late final Future<MediaPreview> _preview = widget.session.previews.get(_item);
+
+  /// Null behind the lock: the cover holds no decoded preview then.
+  Future<MediaPreview>? _preview;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.session.previews.behindLock.addListener(_onLock);
+    _hold();
+  }
+
+  void _hold() {
+    final previews = widget.session.previews;
+    if (!previews.behindLock.value) _preview = previews.get(_item);
+  }
+
+  void _release() {
+    if (_preview == null) return;
+    widget.session.previews.release(_item);
+    _preview = null;
+  }
+
+  // Only lets go here. The next build asks again, in the same zone in which
+  // the builder below listens.
+  void _onLock() => setState(_release);
 
   @override
   void dispose() {
-    widget.session.previews.release(_item);
+    widget.session.previews.behindLock.removeListener(_onLock);
+    _release();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
+  Widget build(BuildContext context) {
+    if (_preview == null) _hold();
+    return _build();
+  }
+
+  Widget _build() => SizedBox.square(
     dimension: widget.size,
     child: ClipRRect(
       borderRadius: BorderRadius.circular(6),
       child: FutureBuilder<MediaPreview>(
+        key: ObjectKey(_preview ?? _item.name),
         future: _preview,
         builder: (context, snap) => snap.hasData
             ? RawImage(

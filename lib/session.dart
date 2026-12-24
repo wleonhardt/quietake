@@ -26,9 +26,22 @@ class Session {
     // read capture names on a fake server turn this off.
     bool randomRemoteNames = true,
     Future<int>? lockedPublished,
-  }) : _lockedPublished = lockedPublished ?? Future.value(0),
+    Future<LockedPublication>? lockedPublication,
+  }) : _locked =
+           lockedPublication ??
+           (lockedPublished ?? Future.value(0)).then(
+             (count) => (published: count, failed: 0),
+           ),
        sync = SyncController(vault, useRandomNames: randomRemoteNames) {
     vault.catalog.addListener(_catalogChanged);
+    _locked = _locked.then(_published);
+  }
+
+  /// A lock screen capture that reached the library is backed up at once. The
+  /// end of that sync also makes an open library read the vault again.
+  LockedPublication _published(LockedPublication result) {
+    if (result.published > 0) unawaited(sync.sync());
+    return result;
   }
 
   void _catalogChanged() {
@@ -48,17 +61,21 @@ class Session {
   final MasterKeyStore store;
   final SyncController sync;
 
-  /// How many captures taken on the lock screen camera were published at this
+  /// What became of the captures taken on the lock screen camera at the last
   /// unlock (decision 028). Never shown while locked.
-  final Future<int> _lockedPublished;
+  Future<LockedPublication> _locked;
   var _lockedTaken = false;
 
-  /// The count once per session, so a rebuilt screen does not repeat the notice.
+  /// The count once per unlock, so a rebuilt screen does not repeat the notice.
   Future<int> takeLockedPublished() {
     if (_lockedTaken) return Future.value(0);
     _lockedTaken = true;
-    return _lockedPublished;
+    return _locked.then((result) => result.published);
   }
+
+  /// How many lock screen captures the last unlock could not publish. They
+  /// stay sealed and the next unlock tries again.
+  Future<int> get lockedFailed => _locked.then((result) => result.failed);
 
   /// Decrypted thumbnails, bounded and cleared on every lock (decision 040).
   late final previews = PreviewCache(
@@ -68,7 +85,7 @@ class Session {
   /// Entering the lock gate ends the cast session, which closes the LAN server
   /// and revokes its tokens, and drops decrypted previews from memory.
   Future<void> lock() async {
-    previews.clear();
+    previews.suspend();
     await cast.stop();
   }
 
@@ -90,6 +107,18 @@ class Session {
     if (!vault.takeKey(key)) return false;
     // A preview that failed to load without the key must not stay cached.
     if (!had) previews.clear();
+    previews.resume();
+    // Captures taken on the lock screen camera during this lock. One pass at
+    // a time; a count nobody has shown yet is carried over.
+    final carried = !_lockedTaken;
+    _locked = _locked.then((before) async {
+      final now = _published(await _publishLocked(store, vault));
+      return (
+        published: now.published + (carried ? before.published : 0),
+        failed: now.failed,
+      );
+    });
+    _lockedTaken = false;
     return true;
   }
 
@@ -123,18 +152,15 @@ class Session {
         await vault.purgeTrash();
       } catch (_) {}
       // Key pair and publication of captures taken while locked (decision
-      // 028). Not awaited so unlock never waits for it; a failure or a key
-      // disposed by an early lock leaves the work for the next unlock.
-      final opened = vault;
-      final published = opened
-          .whileBusy(() => _publishLocked(store, key, opened))
-          .catchError((_) => 0);
+      // 028). Not awaited so unlock never waits for it; a failure leaves the
+      // work for the next unlock.
+      final published = _publishLocked(store, vault);
       return Session(
         vault: vault,
         server: await MediaServer.start(vault),
         cast: CastController(vault, backend),
         store: store,
-        lockedPublished: published,
+        lockedPublication: published,
       );
     } catch (_) {
       (vault?.dispose ?? key.dispose)();
@@ -142,22 +168,36 @@ class Session {
     }
   }
 
-  static Future<int> _publishLocked(
+  /// The vault keeps its key for the whole pass. A pass that cannot run
+  /// counts every waiting capture as failed.
+  static Future<LockedPublication> _publishLocked(
     MasterKeyStore store,
-    SecureKey key,
     Vault vault,
   ) async {
-    final keys = PendingKeyStore(store.sodium, store.dir);
-    await keys.ensure(key);
     final locked = LockedCaptureStore(PendingCrypto(store.sodium), vault.dir);
-    if (await locked.count() == 0) return 0;
-    final publicKey = await keys.publicKey();
-    if (publicKey == null) return 0;
-    final secret = await keys.secretKey(key);
     try {
-      return (await locked.publishAll(vault, publicKey, secret)).published;
-    } finally {
-      secret.dispose();
+      return await vault.withKey((key) async {
+        final keys = PendingKeyStore(store.sodium, store.dir);
+        await keys.ensure(key);
+        if (await locked.count() == 0) return (published: 0, failed: 0);
+        final publicKey = await keys.publicKey();
+        if (publicKey == null) throw const FormatException('no pending key');
+        final secret = await keys.secretKey(key);
+        try {
+          return await locked.publishAll(vault, publicKey, secret);
+        } finally {
+          secret.dispose();
+        }
+      });
+    } catch (_) {
+      try {
+        return (published: 0, failed: await locked.count());
+      } catch (_) {
+        return (published: 0, failed: 0);
+      }
     }
   }
 }
+
+/// Lock screen captures that reached the library and those still sealed.
+typedef LockedPublication = ({int published, int failed});

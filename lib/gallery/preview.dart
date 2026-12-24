@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../media/media_server.dart';
@@ -41,7 +42,9 @@ class PreviewCache {
       _ready[item.name] = hit;
       return Future.value(hit);
     }
-    return _pending.putIfAbsent(item.name, () => _read(item));
+    // ignore(): a tile may let go before its builder listens, and a load
+    // nobody waits for must not fail as an uncaught error.
+    return _pending.putIfAbsent(item.name, () => _read(item)..ignore());
   }
 
   Future<MediaPreview> _read(VaultItem item) async {
@@ -58,7 +61,7 @@ class PreviewCache {
         throw StateError('Preview no longer visible');
       }
       final preview = await load(item);
-      if (_disposed) {
+      if (_disposed || _behindLock.value) {
         preview.image.dispose();
         throw StateError('Preview cache closed');
       }
@@ -112,6 +115,22 @@ class PreviewCache {
     }
     retainedBytes = 0;
   }
+
+  final _behindLock = ValueNotifier(false);
+
+  /// True from [suspend] to [resume]. Every screen that shows a preview
+  /// listens: it releases its preview when this turns true and asks for it
+  /// again when it turns false.
+  ValueListenable<bool> get behindLock => _behindLock;
+
+  /// The lock (decision 040): nothing decoded stays, here or on a screen, and
+  /// a load still running is thrown away when it ends.
+  void suspend() {
+    clear();
+    _behindLock.value = true;
+  }
+
+  void resume() => _behindLock.value = false;
 
   void evict(String name) => _drop(name);
 

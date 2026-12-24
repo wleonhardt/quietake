@@ -35,11 +35,13 @@ that encrypts them.
 - Biometric unlock is off unless you turn it on in Settings. When on, the prompt is a check in
   the app: the copy of the key in the platform keystore is not yet itself bound to biometrics.
   See decisions 033 and 043.
-- Locking hides the app, clears decoded previews and the cast stream, and frees the vault key
-  from memory once nothing is saving, importing, exporting or syncing; a running one of those
-  keeps the key until it ends. The open screens stay behind the lock, so the decrypted library
-  index (titles and tag names) and a keyed hash that recognises the key remain in memory until
-  the app process ends.
+- Locking hides the app, ends the cast stream, and frees the vault key from memory once
+  nothing is saving, importing, exporting or syncing; a running one of those keeps the key
+  until it ends. The gallery, tag covers and the photo viewer give up their decrypted
+  thumbnails and photos at the lock and read them again after unlock. The open screens stay
+  behind the lock, so the decrypted library index (titles and tag names), a photo open in the
+  hide-areas editor, and a keyed hash that recognises the key remain in memory until the
+  screen closes or the app process ends.
 - The library index is one encrypted file of at most 8 MiB, which bounds the library at roughly
   forty thousand captures; a restore from a server accepts the same number.
 - Seeking in a video decrypts from the start of the file (see `container-format.md`).

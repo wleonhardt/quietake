@@ -312,7 +312,12 @@ class SyncController extends ChangeNotifier {
   }
 
   /// Recovery mutations share the native gate and outlive routes safely.
+  /// The vault keeps its key until the operation ends, like a sync.
   Future<T> recoveryOperation<T>(
+    Future<T> Function(WebDavClient client) action,
+  ) => vault.whileBusy(() => _recoveryOperation(action));
+
+  Future<T> _recoveryOperation<T>(
     Future<T> Function(WebDavClient client) action,
   ) async {
     if (_closed || _disconnecting) throw StateError('Backup is busy');

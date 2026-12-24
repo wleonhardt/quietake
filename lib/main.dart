@@ -3,6 +3,7 @@ import 'l10n/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sodium/sodium_sumo.dart';
@@ -162,17 +163,26 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
       if (!_locked || !autoPrompt) _autoPrompt = autoPrompt;
       _locked = true;
     });
-    await stopped;
-    final session = _session;
-    if (session != null) {
-      // Not awaited: a running save or import may take a while.
-      unawaited(
-        session.dropKeyWhenIdle(
-          () => mounted && _locked && identical(session, _session),
-        ),
-      );
+    // A paused app gets no frames, and a screen only lets go of a decoded
+    // photo or thumbnail when it is rebuilt: build once now, without one.
+    final scheduler = SchedulerBinding.instance;
+    if (!scheduler.framesEnabled &&
+        scheduler.schedulerPhase == SchedulerPhase.idle) {
+      scheduler.scheduleWarmUpFrame();
     }
+    // Before the cast session has ended: a receiver that never answers must
+    // not keep the key in memory.
+    final session = _session;
+    if (session != null) _dropKeyBehindLock(session);
+    await stopped;
   }
+
+  /// Not awaited: a running save or import may take a while.
+  void _dropKeyBehindLock(Session session) => unawaited(
+    session.dropKeyWhenIdle(
+      () => mounted && _locked && identical(session, _session),
+    ),
+  );
 
   Future<void> _backgroundLock() async {
     final exists = _hasKeyfile == true || await widget.store.hasKeyfile;
@@ -249,6 +259,8 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
         }
       });
       _updateIdle();
+      // A lock that arrived while the vault was opening found no session.
+      if (_locked) _dropKeyBehindLock(s);
       s.sync.sync();
     } catch (_) {
       // Session.start disposed the key. Setup and restore commit the keyfile

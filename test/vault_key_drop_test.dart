@@ -57,6 +57,13 @@ void main() {
     expect(await vault.readAll(file), [1, 2, 3]);
   });
 
+  test('another key is refused while the vault still holds its own', () async {
+    final file = await capture('a.jpg', [1, 2, 3]);
+    expect(vault.takeKey(crypto.generateMasterKey()), isFalse);
+    expect(vault.hasKey, isTrue);
+    expect(await vault.readAll(file), [1, 2, 3]);
+  });
+
   test('another key is refused and the vault stays closed', () async {
     vault.dropKey();
     expect(vault.takeKey(crypto.generateMasterKey()), isFalse);

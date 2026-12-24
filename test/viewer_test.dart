@@ -105,6 +105,53 @@ void main() {
     );
   }
 
+  testWidgets('a lock gives up the decrypted photo and an unlock reads it '
+      'again', (tester) async {
+    late Directory dir;
+    late Session session;
+    late _CountingVault vault;
+    await tester.runAsync(() async {
+      final sodium = await SodiumSumoInit.init();
+      dir = await Directory.systemTemp.createTemp('quietake-viewer-lock');
+      vault = _CountingVault(
+        VaultCrypto(sodium),
+        sodium.crypto.secretBox.keygen(),
+        dir,
+      );
+      session = Session(
+        vault: vault,
+        server: await MediaServer.start(vault),
+        cast: CastController(vault, FakeCastBackend()),
+        store: MasterKeyStore(sodium, dir),
+      );
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ViewerScreen(
+          session: session,
+          items: [VaultItem(File('${dir.path}/photo.jpg.shtr'))],
+          initialIndex: 0,
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(Keys.viewerPhoto), findsOneWidget);
+    await tester.runAsync(session.lock);
+    await tester.pump();
+    expect(find.byKey(Keys.viewerPhoto), findsNothing);
+    expect(vault.reads, 1);
+    session.previews.resume();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(Keys.viewerPhoto), findsOneWidget);
+    expect(vault.reads, 2);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await session.close();
+      await dir.delete(recursive: true);
+    });
+  });
+
   testWidgets('a photo too large to decode shows its size message', (
     tester,
   ) async {

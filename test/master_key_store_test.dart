@@ -59,6 +59,31 @@ class _FlakyStorage extends _MemStorage {
   }
 }
 
+/// A keystore that fails every call, as a damaged platform keystore does.
+class _BrokenStorage extends _MemStorage {
+  @override
+  Future<void> write({
+    required String key,
+    required String value,
+    required Map<String, String> options,
+  }) async => throw PlatformException(code: 'keystore');
+  @override
+  Future<String?> read({
+    required String key,
+    required Map<String, String> options,
+  }) async => throw PlatformException(code: 'keystore');
+  @override
+  Future<bool> containsKey({
+    required String key,
+    required Map<String, String> options,
+  }) async => throw PlatformException(code: 'keystore');
+  @override
+  Future<void> delete({
+    required String key,
+    required Map<String, String> options,
+  }) async => throw PlatformException(code: 'keystore');
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late SodiumSumo sodium;
@@ -380,6 +405,18 @@ void main() {
       'another horse',
     )).dispose();
     expect(await store.hasCachedKey, isFalse);
+  });
+
+  test('unlock succeeds when the keystore refuses every call', () async {
+    final key = await store.createWithPasscode('correct horse');
+    FlutterSecureStoragePlatform.instance = _BrokenStorage();
+    final again = await store.unlockWithPasscode('correct horse');
+    expect(again.extractBytes(), key.extractBytes());
+    final restored = await store.restoreFromRecovery(
+      store.exportRecovery(key),
+      'another horse',
+    );
+    expect(restored.extractBytes(), key.extractBytes());
   });
 
   test('unlock succeeds when the biometric cache cannot be written', () async {

@@ -40,6 +40,48 @@ void main() {
     },
   );
 
+  test('behind the lock every preview is given up and a late load is not '
+      'kept', () async {
+    final gate = Completer<void>();
+    var reads = 0;
+    final cache = PreviewCache((item) async {
+      reads++;
+      if (item.name.startsWith('slow')) await gate.future;
+      return preview(1);
+    });
+    VaultItem item(String name) => VaultItem(File('$name.jpg.shtr'));
+    final changes = <bool>[];
+    cache.behindLock.addListener(() => changes.add(cache.behindLock.value));
+    final a = await cache.get(item('a'));
+    final slow = cache.get(item('slow'));
+    cache.suspend();
+    expect(changes, [true]);
+    expect(cache.retainedBytes, 0);
+    // The holder lets go when it hears of the lock.
+    cache.release(item('a'));
+    expect(a.image.debugDisposed, isTrue);
+    gate.complete();
+    await expectLater(slow, throwsStateError);
+    expect(cache.retainedBytes, 0);
+    cache.resume();
+    expect(changes, [true, false]);
+    await cache.get(item('a'));
+    expect(reads, 3);
+    cache.dispose();
+  });
+
+  test('a request given up before anyone listens fails quietly', () async {
+    final cache = PreviewCache((_) => preview(1));
+    final item = VaultItem(File('a.jpg.shtr'));
+    // A tile asks and lets go again before its builder subscribes: an
+    // uncaught error here would fail this test.
+    cache.get(item);
+    cache.release(item);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(cache.retainedBytes, 0);
+    cache.dispose();
+  });
+
   test(
     'previews deduplicate, evict oldest bytes and clear on dispose',
     () async {
