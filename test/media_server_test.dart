@@ -135,8 +135,15 @@ void main() {
   test('a LAN-scoped server still answers on loopback', () async {
     final lan = await MediaServer.lanAddress();
     if (lan == null) return;
-    final scoped = await MediaServer.start(vault, lanAddress: lan);
+    // Another process can hold loopback on the port the LAN bind was given;
+    // start documents that as allowed, so ask for a server that has both.
+    var scoped = await MediaServer.start(vault, lanAddress: lan);
+    for (var i = 0; !scoped.servesLoopback && i < 5; i++) {
+      await scoped.close();
+      scoped = await MediaServer.start(vault, lanAddress: lan);
+    }
     try {
+      expect(scoped.servesLoopback, isTrue);
       final token = scoped.register(File('${dir.path}/clip.mp4.shtr'));
       final local = token.replace(host: '127.0.0.1');
       final res = await (await client.getUrl(local)).close();
