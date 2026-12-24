@@ -43,6 +43,24 @@ class BackgroundTransferTest {
         finally { server.shutdown(); root.deleteRecursively() }
     }
 
+    @Test fun catalogAtTheAppLimitStillSyncs() = fixture { vault, server, transfer ->
+        // The app writes a library index of up to 8 MiB plus framing (lib/limits.dart, decision 048).
+        val bytes = ByteArray(8 * 1024 * 1024 + 64 * 1024) { 7 }
+        File(vault, "quietake.catalog").writeBytes(bytes)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                if (request.method == "GET") MockResponse().setBody(okio.Buffer().write(bytes))
+                else MockResponse().setResponseCode(404)
+        }
+        assertEquals(0, transfer.run())
+    }
+
+    @Test fun catalogOverTwiceTheAppLimitNeedsTheForeground() = fixture { vault, server, transfer ->
+        File(vault, "quietake.catalog").writeBytes(ByteArray(16 * 1024 * 1024 + 1))
+        assertThrows(BackgroundConflict::class.java) { transfer.run() }
+        assertEquals(0, server.requestCount)
+    }
+
     @Test fun legacyMetadataBlocksBackgroundWrites() = fixture { vault, server, transfer ->
         File(vault, ".deletions").mkdir()
         File(vault, ".deletions/one.del").writeText("")

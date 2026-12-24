@@ -2,6 +2,29 @@
 
 Status: moved out of `plans/next-up.md` on 2026-11-17 so the queue stays near 100 lines. These are historical notes from the dev loop: what each code review read, what it found, and what it left unread. Add new review notes here and keep only the next action in `plans/next-up.md`.
 
+## Review of backup, crypto and the native bridges, 2026-12-24
+
+Every file was read in full at `main` commit `b97d41e`. Findings carry the numbers P1 to P7 of `plans/review-fixes.md`.
+
+- `lib/crypto/vault_crypto.dart`: header, chunk size and length arithmetic checked against `docs/container-format.md`; a file shorter than the header, a missing FINAL chunk and a full last chunk without FINAL all throw. The unwrapped file key bytes are cleared. No defect.
+- `lib/crypto/pending_crypto.dart`: the wrap key and the file key are cleared on every path; a failed publish leaves nothing at the output. The body copy does not wait for the disk (P4).
+- `lib/crypto/share_bundle.dart`: writer and reader agree on limits (the app shares at most 10 items and 256 MiB, the reader takes 100 entries and 512 MiB). The reader writes into the folder it is given and deletes what it wrote on any failure; its only caller creates that folder empty for each try. A failure that is not a `ShareBundleException` (disk full, out of memory in the key derivation) reaches the import screen's general error. No defect.
+- `lib/crypto/random_token.dart`: 16 random bytes as hex. No defect.
+- `lib/backup/archive_worker.dart`: the directory is bounded before the library parses it; every entry is checked for name, type, method, sizes and its authentication code before it is copied; nothing but a phase name crosses back from the worker. The modification-time field accepted since `archive` 4.7 is checked for its exact length. No defect.
+- `lib/backup/portable_backup.dart`: export stops on a different key, on the file and size limits and on cancel, and removes its work folders. Stage checks each manifest record, its size and its hash, refuses names that collide when case is ignored, and opens the restored index before it reports success. Captures in Recently deleted are not exported (the vault listing leaves them out). Findings P3 and P5.
+- `lib/backup/restore_transaction.dart`: walked every crash point between the journal, the vault move and the keyfile move; each resumes or stops with the prepared data kept. Discard removes vault media only when no keyfile exists. No defect.
+- `lib/backup/restore_startup_gate.dart`: after a retry that succeeds the gate's own privacy cover is not disposed, but the app's cover takes ownership when it starts and the gate's then ignores every call. No defect.
+- `lib/backup/portable_screen.dart`: passcode and key are read before the first wait and cleared on pause; a pause cancels preparation but not the commit; the private ZIP copy is cleared on every exit. The restore progress words ("Preparing passcode") are English only, as decision 021 keeps them. No defect.
+- `MainActivity.kt`: the locked-camera action needs the tile's ticket; the incoming share is accepted before the engine exists; every channel answers each call once. No defect.
+- `PortableFiles.kt`, `PrivateImport.kt`, `IncomingShare.kt`: copies are bounded, cancelled copies are deleted, a destroyed activity fails the open call, a save that fails removes the partly written document. Comment drift in `IncomingShare.kt` (P7). No defect.
+- `FolderImport.kt`: the walk is bounded by depth and count and stops on cancel; copies go only into the app cache. Finding P6.
+- `BackgroundTransfer.kt`, `BackgroundUploads.kt`: ownership, keyfile identity, staged upload and the no-overwrite move are as the JVM tests describe. The size limits had not followed R91 (P1, P2, fixed).
+- `VideoPreparation.kt`: input must be in the cache or the pending folder; a failed or closed conversion deletes its output and answers the call. No defect.
+- `CameraTileService.kt`, `LockedCameraTicket.kt`, `LockTileService.kt`, `TileLabel.kt`, `LauncherEntries.kt`: the ticket works once and any attempt spends it. No defect.
+- `AppDelegate.swift`, `SceneDelegate.swift`: the cover goes up on every resign, background and capture change and comes down only for the generation Dart acknowledged. The thumbnail encoder checks the buffer size before it builds an image. No defect.
+- `BoundedCopy.swift`, `PortableFiles.swift`, `PrivateImport.swift` (with `FolderImportPicker` and `IncomingShare`): copies are bounded and removed on failure; a folder entry ID must stay below the chosen folder and the target inside Caches. No defect.
+- `LockedCameraIntent.swift`, `QuietakeControl.swift`: no secret, one flag read once. No defect. Still unchecked on a phone, as before.
+
 ## Coverage run notes
 
 - 2026-11-17 branch head sanity run (`claude/dev-loop-1`, 339 commits ahead of main, tree clean): `flutter analyze` clean, host suite 867 passed, `gofmt`, `go vet` and `go test` in `recover/` pass, `dart run tool/check_interop.dart` passes, and the Python tool tests pass (run as `python3 -m unittest tool.ci_scope_test tool.check_bundle_test tool.backup_prompt_check_test`; running the files directly fails on imports, not on logic).
