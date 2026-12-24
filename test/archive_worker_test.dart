@@ -55,6 +55,64 @@ void main() {
     );
   });
 
+  // Rewrites the single central directory record of [zip]: [edit] gets the
+  // record's extra field and returns the bytes to store in its place.
+  Future<File> withCentralExtra(
+    File zip,
+    List<int> Function(Uint8List extra) edit,
+  ) async {
+    final bytes = await zip.readAsBytes();
+    final view = ByteData.sublistView(bytes);
+    final footer = bytes.length - 22;
+    final record = view.getUint32(footer + 16, Endian.little);
+    final name = view.getUint16(record + 28, Endian.little);
+    final length = view.getUint16(record + 30, Endian.little);
+    final start = record + 46 + name;
+    final extra = edit(bytes.sublist(start, start + length));
+    final out = Uint8List.fromList([
+      ...bytes.sublist(0, start),
+      ...extra,
+      ...bytes.sublist(start + length),
+    ]);
+    final edited = ByteData.sublistView(out);
+    final shift = extra.length - length;
+    edited.setUint16(record + 30, extra.length, Endian.little);
+    edited.setUint32(
+      footer + shift + 12,
+      view.getUint32(footer + 12, Endian.little) + shift,
+      Endian.little,
+    );
+    return File('${root.path}/edited.zip').writeAsBytes(out);
+  }
+
+  test('an archive without the modification time field extracts', () async {
+    // Backups made before archive 4.7 have only the AES field.
+    final source = await plain('a', 300);
+    final old = await withCentralExtra(
+      await zip({'item-00000.shtr': source}),
+      (extra) => extra.sublist(0, 11),
+    );
+    await extract(old);
+    expect(
+      await File('${out.path}/item-00000.shtr').readAsBytes(),
+      await source.readAsBytes(),
+    );
+  });
+
+  test('an unknown field after the AES field is refused', () async {
+    final unknown = await withCentralExtra(
+      await zip({'item-00000.shtr': await plain('a', 300)}),
+      (extra) => [...extra.sublist(0, 11), 0x75, 0x78, ...extra.sublist(13)],
+    );
+    await expectLater(extract(unknown), failsAt('entry authentication'));
+    final longer = await withCentralExtra(
+      await zip({'item-00000.shtr': await plain('a', 300)}),
+      (extra) => [...extra, 0x75, 0x78, 0, 0],
+    );
+    await expectLater(extract(longer), failsAt('entry authentication'));
+    expect(await extracted(), isEmpty);
+  });
+
   test('files that are not a bounded ZIP fail before any parsing', () async {
     for (final bytes in [
       Uint8List(0),

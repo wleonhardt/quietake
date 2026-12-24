@@ -55,6 +55,15 @@ lengths. Central metadata, manifest and catalog allocations have separate bounds
 Complete WinZip authentication, inner-container authentication, manifest hashes
 and catalog schema validation all precede adoption.
 
+Each entry's extra field is the 11-byte WinZip AES field. Archives written by
+app builds that use `archive` 4.7 or later also carry one 9-byte modification
+time field (`UT`, 0x5455) after it, holding the time of the export; the ZIP
+directory already showed that time to two seconds. Restore accepts both layouts
+and nothing else. App builds made before this was accepted, up to and including
+the first build of 1.0.0+5, refuse an archive that has the time field and
+report a failure at "entry authentication"; restore such an archive with a
+newer build.
+
 Desktop recovery from this portable envelope is not automated by the recovery
 CLI. Its existing folder/WebDAV inputs and v1 container recovery remain supported.
 Use app restore for the complete portable schema and retain the source archive.
