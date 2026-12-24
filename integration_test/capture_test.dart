@@ -352,9 +352,12 @@ void main() {
       isNull,
       reason: 'nothing shown until something is captured',
     );
+    // Casting turns the screen to landscape. A tap aimed while it turns
+    // lands where the shutter was in portrait.
     await pumpUntil(
       tester,
       () async =>
+          tester.view.physicalSize.width > tester.view.physicalSize.height &&
           tester.widget<IconButton>(find.byKey(Keys.shutter)).onPressed != null,
     );
     await tester.pump(const Duration(milliseconds: 500));
@@ -468,6 +471,11 @@ void main() {
           () async => find.byKey(Keys.preview).evaluate().isNotEmpty,
         );
         await app.session.cast.start(app.backend.available.first, null);
+        await pumpUntil(
+          tester,
+          () async =>
+              tester.view.physicalSize.width > tester.view.physicalSize.height,
+        );
         await tester.pump(const Duration(milliseconds: 500));
         final before = (await vault.list()).map((file) => file.path).toSet();
         await tester.tap(find.byKey(Keys.videoToggle));
