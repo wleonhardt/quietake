@@ -1,6 +1,9 @@
 # Play store listing and Data safety draft
 
-Status: planned. Drafted 2026-12-14 for the owner to approve, edit or reject. Nothing here has
+Status: the English listing text and the Data safety answers were approved by the owner on
+2026-12-23, with "Device or other IDs" not selected. The listing is published in English only;
+the translations below stay drafts and are not entered. The owner approved the artwork (store
+icon, feature graphic, eight screenshots) the same day. Drafted 2026-12-14. Nothing here has
 been entered in Play Console. The agent has not seen the Console, so field names and limits
 follow Google's public help pages as read on 2026-12-14.
 
@@ -81,9 +84,10 @@ Source: https://github.com/wleonhardt/quietake
 Notes on this text:
 
 - "JPEG and PNG copies lose their metadata by default" matches the app and the README, but the
-  published policy still says PNG copies are unchanged. Policy draft H (decision 030) must be
-  approved and published before this sentence goes live.
-- "21 words" depends on the open question about 21 EFF words or 24 BIP39 words.
+  published policy said PNG copies are unchanged until 2026-12-23, when policy draft H
+  (decision 030) was approved and published. The policy now agrees with this sentence once the
+  branch that carries it is merged.
+- "21 words": the owner decided on 2026-12-23 to keep the 21 EFF words.
 - "off by default" for biometrics matches decision 043 part 1.
 - The JPEG copy keeps its orientation field. "Lose their metadata" leaves that out for brevity;
   the policy states it exactly.
@@ -147,11 +151,15 @@ Limits and things seen while driving the app:
 - Shot 05 at this height cuts the "I saved it" button at the bottom edge (the page scrolls), and
   the 21 words wrap unevenly, two or three to a line.
 - After closing the locked camera, the lock screen showed white status bar icons on its light
-  background until the next screen. Seen once, not investigated.
+  background until the next screen. Fixed on 2026-12-17: the lock screen now sets its own icon
+  style.
 - "Choose folder" was driven through the real system folder picker for the first time: the app
   locked while the picker was open, and after unlock the Import screen reported "9 imported."
 
-## Store listing translations (drafts)
+## Store listing translations (drafts, not for 1.0.0)
+
+The owner decided on 2026-12-23 to publish the listing in English only. Keep these for a later
+release, after a native speaker has read them.
 
 Translated on 2026-12-14 from the English text above, using the words the app itself uses in each
 language (`lib/l10n/app_*.arb`, `android/app/src/main/res/values-*/strings.xml`). They are
@@ -462,7 +470,8 @@ docs, Location, Personal info and Device or other IDs are not selected.
      which describes casting accurately but reads as if the publisher receives the user's media.
    A was chosen because the listing itself states the unencrypted stream in plain words.
 2. Device or other IDs. Google's disclosure says the logs hold "mobile device information" and
-   also that they contain no identifier that can be traced to a user. Drafted as not selected.
+   also that they contain no identifier that can be traced to a user. Decided by the owner on
+   2026-12-23: not selected.
    Selecting it would be the cautious choice if you do not want to rely on Google's wording.
 3. The disclosure covers only the latest Cast SDK. The app pins
    `play-services-cast-framework:23.0.0`. Read the disclosure again whenever that version changes.

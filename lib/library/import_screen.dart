@@ -68,7 +68,15 @@ class _ImportScreenState extends State<ImportScreen> {
     }
   }
 
-  Future<void> _pick({bool share = false, bool incoming = false}) async {
+  /// The system picker puts the app in the background, which locks it. The
+  /// vault keeps its key until the import ends, so it can finish behind the
+  /// lock screen.
+  Future<void> _pick({bool share = false, bool incoming = false}) => widget
+      .session
+      .vault
+      .whileBusy(() => _pickHeld(share: share, incoming: incoming));
+
+  Future<void> _pickHeld({bool share = false, bool incoming = false}) async {
     if (_busy) return;
     if (_importInProgress) {
       setState(() => _error = (l10n) => l10n.importBusyPrevious);
@@ -175,7 +183,9 @@ class _ImportScreenState extends State<ImportScreen> {
 
   /// Copies the supported files of one folder in chunks. The summary stays on
   /// screen; running it again on the same folder resumes where it stopped.
-  Future<void> _pickFolder() async {
+  Future<void> _pickFolder() => widget.session.vault.whileBusy(_pickFolderHeld);
+
+  Future<void> _pickFolderHeld() async {
     if (_busy) return;
     if (_importInProgress) {
       setState(() => _error = (l10n) => l10n.importBusyPrevious);

@@ -368,6 +368,9 @@ void main() {
     }
 
     await settle();
+    // The vault drops its key behind the lock, so keep a copy to unlock with.
+    final key = session.vault.masterKeyForTests.copy();
+    addTearDown(key.dispose);
     // Background lock opens gate A.
     for (final state in [
       AppLifecycleState.inactive,
@@ -386,12 +389,12 @@ void main() {
     await tester.pump();
     capture(false, 2);
     await tester.pump();
-    stale(session.vault.masterKeyForTests.copy());
+    stale(key.copy());
     await tester.pump();
     expect(find.byKey(Keys.lockUnlock).hitTestable(), findsOneWidget);
     tester
         .widget<LockScreen>(find.byType(LockScreen))
-        .onUnlocked(session.vault.masterKeyForTests.copy());
+        .onUnlocked(key.copy());
     await tester.pump();
     expect(find.byKey(Keys.lockUnlock).hitTestable(), findsNothing);
     await tester.pumpWidget(const SizedBox());
@@ -400,7 +403,7 @@ void main() {
       // work never settles, so close the owned resources directly.
       await session.server.close();
       session.cast.dispose();
-      session.vault.masterKeyForTests.dispose();
+      session.vault.dispose();
       await dir.delete(recursive: true);
     });
   });

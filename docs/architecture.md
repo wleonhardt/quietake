@@ -54,7 +54,8 @@ vault public key  --sealed box--> file keys of photos taken on the lock screen
 
 - `lib/main.dart` decides between setup, lock and the camera, owns the lock gate and keeps the
   content navigator alive behind it. `lib/session.dart` holds everything that exists only while
-  unlocked.
+  unlocked. Behind the lock the vault (`lib/vault/vault.dart`) frees its master key once no save,
+  import, export or sync is running, and takes it back at unlock.
 - State is plain `StatefulWidget` and `ChangeNotifier`; there is no dependency container.
   `lib/privacy/` handles the idle timer and the native privacy channel.
 - Native code: `android/app/src/main/kotlin/` and `ios/Runner/` provide the privacy cover,

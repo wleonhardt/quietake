@@ -1,6 +1,6 @@
 # 041 The recovery key has a word form
 
-Status: accepted 2026-11-18 (owner chose "Add a word form, keep base64 valid"). Built.
+Status: accepted 2026-11-18 (owner chose "Add a word form, keep base64 valid"). Built. On 2026-12-23 the owner chose to keep the 21 EFF words and not switch to 24 BIP39 words.
 
 ## Problem
 
