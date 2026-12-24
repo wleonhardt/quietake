@@ -59,7 +59,7 @@ first release target; iOS development is ongoing.
 
 ## Build and test
 
-CI pins Flutter 3.47.7 / Dart 3.13.5, Temurin JDK 21.0.13+9 and Go 1.27.5.
+CI pins Flutter 3.50.4 / Dart 3.14.4, Temurin JDK 21.0.13+9 and Go 1.27.5.
 Android uses SDK 37, NDK 28.2.13676358 and the committed Gradle wrapper. iOS builds
 also require macOS, Xcode and CocoaPods. Dependencies are locked in `pubspec.lock`.
 

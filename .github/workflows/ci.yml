@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  FLUTTER_VERSION: '3.47.7'
-  FLUTTER_REVISION: abaf9c523780a608bd46686fd5e53740a07077f8
+  FLUTTER_VERSION: '3.50.4'
+  FLUTTER_REVISION: fd84ba6db81a704a5cc59ea539c3ecc244c930b3
   GO_VERSION: '1.27.5'
   GOVULNCHECK_VERSION: 'v1.10.0'
   JAVA_VERSION: '21.0.13+9'
