@@ -1258,25 +1258,54 @@ class _Tile extends StatefulWidget {
 }
 
 class _TileState extends State<_Tile> {
-  late Future<MediaPreview> _preview = widget.cache.get(widget.item);
+  /// Null behind the lock: the tile holds no decoded preview then.
+  Future<MediaPreview>? _preview;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.cache.behindLock.addListener(_onLock);
+    _hold();
+  }
+
+  void _hold() {
+    if (!widget.cache.behindLock.value) {
+      _preview = widget.cache.get(widget.item);
+    }
+  }
+
+  void _release(_Tile tile) {
+    if (_preview == null) return;
+    tile.cache.release(tile.item);
+    _preview = null;
+  }
+
+  void _onLock() => setState(() {
+    _release(widget);
+    _hold();
+  });
+
   @override
   void didUpdateWidget(covariant _Tile oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.item.name != widget.item.name) {
-      oldWidget.cache.release(oldWidget.item);
-      _preview = widget.cache.get(widget.item);
+      _release(oldWidget);
+      _hold();
     }
   }
 
   @override
   void dispose() {
-    widget.cache.release(widget.item);
+    widget.cache.behindLock.removeListener(_onLock);
+    _release(widget);
     super.dispose();
   }
 
+  // The key follows the request, so a tile that gave up its preview keeps
+  // no copy of it in the builder's last snapshot.
   @override
   Widget build(BuildContext context) => FutureBuilder<MediaPreview>(
-    key: ValueKey(widget.item.name),
+    key: ObjectKey(_preview ?? widget.item.name),
     future: _preview,
     builder: _buildTile,
   );

@@ -29,11 +29,37 @@ class _CaptureThumbState extends State<CaptureThumb> {
   late final VaultItem _item = VaultItem(
     File('${widget.session.vault.dir.path}/${widget.name}'),
   );
-  late final Future<MediaPreview> _preview = widget.session.previews.get(_item);
+
+  /// Null behind the lock: the cover holds no decoded preview then.
+  Future<MediaPreview>? _preview;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.session.previews.behindLock.addListener(_onLock);
+    _hold();
+  }
+
+  void _hold() {
+    final previews = widget.session.previews;
+    if (!previews.behindLock.value) _preview = previews.get(_item);
+  }
+
+  void _release() {
+    if (_preview == null) return;
+    widget.session.previews.release(_item);
+    _preview = null;
+  }
+
+  void _onLock() => setState(() {
+    _release();
+    _hold();
+  });
 
   @override
   void dispose() {
-    widget.session.previews.release(_item);
+    widget.session.previews.behindLock.removeListener(_onLock);
+    _release();
     super.dispose();
   }
 
@@ -43,6 +69,7 @@ class _CaptureThumbState extends State<CaptureThumb> {
     child: ClipRRect(
       borderRadius: BorderRadius.circular(6),
       child: FutureBuilder<MediaPreview>(
+        key: ObjectKey(_preview ?? _item.name),
         future: _preview,
         builder: (context, snap) => snap.hasData
             ? RawImage(

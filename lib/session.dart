@@ -77,7 +77,7 @@ class Session {
   /// Entering the lock gate ends the cast session, which closes the LAN server
   /// and revokes its tokens, and drops decrypted previews from memory.
   Future<void> lock() async {
-    previews.clear();
+    previews.suspend();
     await cast.stop();
   }
 
@@ -99,6 +99,7 @@ class Session {
     if (!vault.takeKey(key)) return false;
     // A preview that failed to load without the key must not stay cached.
     if (!had) previews.clear();
+    previews.resume();
     // Captures taken on the lock screen camera during this lock. One pass at
     // a time; a count nobody has shown yet is carried over.
     final carried = !_lockedTaken;

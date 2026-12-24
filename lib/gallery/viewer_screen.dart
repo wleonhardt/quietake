@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -541,6 +542,7 @@ class _ViewerScreenState extends State<ViewerScreen> {
                     : _PhotoPage(
                         key: ValueKey(item.name),
                         vault: widget.session.vault,
+                        behindLock: widget.session.previews.behindLock,
                         item: item,
                         controlsVisible: _controlsVisible,
                         onTap: _toggleControls,
@@ -606,12 +608,16 @@ class _PhotoPage extends StatefulWidget {
   const _PhotoPage({
     super.key,
     required this.vault,
+    required this.behindLock,
     required this.item,
     required this.onZoomChanged,
     required this.controlsVisible,
     required this.onTap,
   });
   final Vault vault;
+
+  /// True behind the lock screen; the page then holds no decrypted bytes.
+  final ValueListenable<bool> behindLock;
   final VaultItem item;
   final ValueChanged<bool> onZoomChanged;
   final bool controlsVisible;
@@ -635,7 +641,8 @@ int viewerDecodeSide(
 }
 
 class _PhotoPageState extends State<_PhotoPage> {
-  late Future<Uint8List> _bytes = widget.vault.readAll(widget.item.file);
+  /// Null behind the lock (decision 040).
+  Future<Uint8List>? _bytes;
   final _transformation = TransformationController();
   Offset _doubleTapPosition = Offset.zero;
   bool _zoomed = false;
@@ -645,7 +652,18 @@ class _PhotoPageState extends State<_PhotoPage> {
   void initState() {
     super.initState();
     _transformation.addListener(_onTransform);
+    widget.behindLock.addListener(_onLock);
+    if (!widget.behindLock.value) _read();
   }
+
+  void _read() {
+    _bytes = widget.vault.readAll(widget.item.file);
+  }
+
+  void _onLock() => setState(() {
+    _bytes = null;
+    if (!widget.behindLock.value) _read();
+  });
 
   // Ignore rounding near minimum zoom so ordinary paging reliably returns.
   void _onTransform() {
@@ -663,6 +681,7 @@ class _PhotoPageState extends State<_PhotoPage> {
 
   @override
   void dispose() {
+    widget.behindLock.removeListener(_onLock);
     _transformation.dispose();
     super.dispose();
   }
@@ -670,9 +689,7 @@ class _PhotoPageState extends State<_PhotoPage> {
   Widget _unavailable() => Center(
     child: TextButton.icon(
       key: Keys.viewerError,
-      onPressed: () => setState(() {
-        _bytes = widget.vault.readAll(widget.item.file);
-      }),
+      onPressed: () => setState(_read),
       icon: const Icon(Icons.refresh),
       label: Text(context.l10n.viewerPhotoUnavailable),
     ),
@@ -680,6 +697,9 @@ class _PhotoPageState extends State<_PhotoPage> {
 
   @override
   Widget build(BuildContext context) => FutureBuilder(
+    // The key follows the read, so the last snapshot keeps no bytes of a
+    // read the page has given up.
+    key: ObjectKey(_bytes ?? widget.item.name),
     future: _bytes,
     builder: (context, snap) {
       if (snap.hasError) {

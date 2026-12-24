@@ -67,7 +67,8 @@ void main() {
     final sodium = await SodiumSumoInit.init();
     final crypto = VaultCrypto(sodium);
     final dir = await Directory.systemTemp.createTemp('quietake-session');
-    final vault = Vault(crypto, crypto.generateMasterKey(), dir);
+    final key = crypto.generateMasterKey();
+    final vault = Vault(crypto, key.copy(), dir);
     final backend = FakeCastBackend();
     final session = Session(
       vault: vault,
@@ -93,7 +94,12 @@ void main() {
       expect(session.previews.retainedBytes, 0);
       expect(session.cast.isCasting, isFalse);
       if (lan != null) expect(backend.connected, isNull);
-      // Still usable after unlock.
+      // Behind the lock a finished load is thrown away, not cached.
+      await expectLater(session.previews.get(photo), throwsStateError);
+      session.previews.release(photo);
+      expect(session.previews.retainedBytes, 0);
+      // Usable again after unlock.
+      expect(session.unlock(key), isTrue);
       await session.previews.get(photo);
       expect(session.previews.retainedBytes, greaterThan(0));
     } finally {

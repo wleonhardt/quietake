@@ -100,6 +100,16 @@ void main() {
       ),
     );
     await tester.pump();
+    // The camera screen checks for pending captures when it opens and holds
+    // the vault key meanwhile; that file work needs real time to end.
+    var idle = false;
+    unawaited(session.vault.idle.then((_) => idle = true));
+    for (var i = 0; i < 200 && !idle; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump();
+    }
     return (session: session, capture: capture);
   }
 
