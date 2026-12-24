@@ -104,6 +104,9 @@ class MediaServer {
 
   int get port => _servers.first.port;
 
+  /// False when another process already held loopback on [port].
+  bool get servesLoopback => _servers.any((s) => s.address.isLoopback);
+
   /// Registers [container] and returns its playback URL.
   Uri register(File container) {
     final token = randomHexToken(_vault.crypto.sodium);

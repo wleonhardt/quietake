@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../gallery/item.dart';
+import '../limits.dart';
 import '../vault/vault.dart';
 import 'sync_service.dart';
 import 'sync_settings.dart';
@@ -365,9 +366,9 @@ class SyncController extends ChangeNotifier {
         if (!confirmed.contains(f.uri.pathSegments.last))
           f.uri.pathSegments.last,
     ];
-    final names = await vault.catalog.assignRemoteNames(waiting.take(20000));
+    final names = await vault.catalog.assignRemoteNames(waiting.take(maxBackgroundNames ~/ 2));
     return {
-      for (final n in [...waiting.take(20000), ...deleted.take(20000)])
+      for (final n in [...waiting.take(maxBackgroundNames ~/ 2), ...deleted.take(maxBackgroundNames ~/ 2)])
         if (names.remoteFor(n) != n) n: names.remoteFor(n),
     };
   }
