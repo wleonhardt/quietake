@@ -101,7 +101,9 @@ void main() {
           tester.getCenter(find.byType(InteractiveViewer).first) +
           const Offset(35, 20);
       await tester.tapAt(point);
-      await tester.pump(const Duration(milliseconds: 80));
+      // A double tap needs the second tap within 300 ms of real time. A timer
+      // keeps the gap near 60 ms; pumping a frame here made it frame time.
+      await Future<void>.delayed(const Duration(milliseconds: 60));
       await tester.tapAt(point);
       await tester.pump(const Duration(milliseconds: 400));
     }
