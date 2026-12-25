@@ -83,7 +83,9 @@ class GoogleCastBackend implements CastBackend {
     });
     try {
       final ok = await GoogleCastSessionManager.instance.startSessionWithDevice(d);
-      if (!ok) throw StateError('could not start a session with ${device.name}');
+      if (!ok) {
+        throw StateError('could not start a session with ${device.name}');
+      }
       if (!await ready.future.timeout(const Duration(seconds: 30))) {
         throw StateError('Cast connection cancelled');
       }
