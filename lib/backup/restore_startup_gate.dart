@@ -53,6 +53,7 @@ class _RestoreStartupGateState extends State<RestoreStartupGate> {
       _ready = transaction.discard().then((_) => transaction.resume());
     });
   }
+
   late final _cover = ScreenPrivacy((_) {});
   @override
   void initState() {

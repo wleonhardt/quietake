@@ -1,5 +1,6 @@
 import '../test_support/integration_binding.dart';
 import '../test_support/library_controls.dart';
+
 import 'dart:io';
 
 import 'package:camera/camera.dart';
@@ -83,7 +84,9 @@ void main() {
     await settle(tester);
     if (find.byKey(k).evaluate().isEmpty) {
       await tester.scrollUntilVisible(
-        find.byKey(k), -100, scrollable: find.byType(Scrollable).first,
+        find.byKey(k),
+        -100,
+        scrollable: find.byType(Scrollable).first,
       );
     }
     await tester.ensureVisible(find.byKey(k));
@@ -131,7 +134,10 @@ void main() {
       () => find.byKey(Keys.settingsBackupOpen).evaluate().isNotEmpty,
     );
     await settle(tester);
-    expect(find.byKey(Keys.settingsPrivacySection).hitTestable(), findsOneWidget);
+    expect(
+      find.byKey(Keys.settingsPrivacySection).hitTestable(),
+      findsOneWidget,
+    );
     expect(
       tester.getTopLeft(find.byKey(Keys.settingsPrivacySection)).dy,
       lessThan(tester.getTopLeft(find.byKey(Keys.settingsBackupSection)).dy),
@@ -149,11 +155,17 @@ void main() {
     );
     await tester.ensureVisible(find.byKey(Keys.backupOpen));
     expect(
-      find.descendant(of: find.byKey(Keys.backupOpen), matching: find.text('Check saved backup')),
+      find.descendant(
+        of: find.byKey(Keys.backupOpen),
+        matching: find.text('Check saved backup'),
+      ),
       findsOneWidget,
     );
     expect(
-      tester.widget<TextField>(find.byKey(Keys.settingsUrl)).decoration!.hintText,
+      tester
+          .widget<TextField>(find.byKey(Keys.settingsUrl))
+          .decoration!
+          .hintText,
       'https://nas.example.com/vault/',
     );
     await enter(tester, Keys.settingsUrl, dav.url.toString());
@@ -318,7 +330,8 @@ void main() {
     for (final file in await vault.list()) {
       expect(dav.files[file.uri.pathSegments.last], await file.readAsBytes());
       expect(
-        await vault.readAll(file), isNotEmpty,
+        await vault.readAll(file),
+        isNotEmpty,
         reason: file.uri.pathSegments.last,
       );
     }

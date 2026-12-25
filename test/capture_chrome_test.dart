@@ -119,15 +119,15 @@ void main() {
   ) async {
     await _boot(tester, ControlledCamera.new);
     await tester.pump();
-    expect(
-      SystemChrome.latestStyle?.statusBarIconBrightness,
-      Brightness.light,
-    );
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
     expect(SystemChrome.latestStyle?.statusBarBrightness, Brightness.dark);
   });
 
   testWidgets('the saved notice goes away on its own', (tester) async {
-    final booted = await _boot(tester, (d) => ControlledCamera(d)..empty = false);
+    final booted = await _boot(
+      tester,
+      (d) => ControlledCamera(d)..empty = false,
+    );
     await tester.tap(find.byKey(Keys.shutter));
     await booted.until(() => find.text('Saved securely').evaluate().isNotEmpty);
     await tester.pump(const Duration(seconds: 5));
@@ -142,8 +142,14 @@ void main() {
     final camera = booted.camera as _ZoomCamera;
     expect(find.byKey(Keys.captureZoom), findsNothing);
     final center = tester.getCenter(find.byKey(Keys.preview));
-    final a = await tester.startGesture(center - const Offset(20, 0), pointer: 1);
-    final b = await tester.startGesture(center + const Offset(20, 0), pointer: 2);
+    final a = await tester.startGesture(
+      center - const Offset(20, 0),
+      pointer: 1,
+    );
+    final b = await tester.startGesture(
+      center + const Offset(20, 0),
+      pointer: 2,
+    );
     await a.moveBy(const Offset(-40, 0));
     await b.moveBy(const Offset(40, 0));
     await tester.pump();
@@ -166,8 +172,14 @@ void main() {
   testWidgets('a camera without zoom ignores the pinch', (tester) async {
     await _boot(tester, ControlledCamera.new);
     final center = tester.getCenter(find.byKey(Keys.preview));
-    final a = await tester.startGesture(center - const Offset(20, 0), pointer: 1);
-    final b = await tester.startGesture(center + const Offset(20, 0), pointer: 2);
+    final a = await tester.startGesture(
+      center - const Offset(20, 0),
+      pointer: 1,
+    );
+    final b = await tester.startGesture(
+      center + const Offset(20, 0),
+      pointer: 2,
+    );
     await a.moveBy(const Offset(-40, 0));
     await b.moveBy(const Offset(40, 0));
     await tester.pump();
@@ -207,55 +219,56 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('while recording, Stop takes the centre and the shutter steps aside', (
-    tester,
-  ) async {
-    final booted = await _boot(tester, ControlledCamera.new);
-    const cameraChannel = MethodChannel('quietake/camera');
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      cameraChannel,
-      (_) async => true,
-    );
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+  testWidgets(
+    'while recording, Stop takes the centre and the shutter steps aside',
+    (tester) async {
+      final booted = await _boot(tester, ControlledCamera.new);
+      const cameraChannel = MethodChannel('quietake/camera');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         cameraChannel,
-        null,
-      ),
-    );
-    final middle = tester.getCenter(find.byType(CaptureScreen)).dx;
-    double x(Key key) => tester.getCenter(find.byKey(key)).dx;
-    expect(x(Keys.shutter), closeTo(middle, 1));
-    expect(x(Keys.videoToggle), lessThan(middle - 40));
-    // A drawn shutter, not the radio button glyph.
-    expect(
-      find.descendant(
-        of: find.byKey(Keys.shutter),
-        matching: find.byIcon(Icons.radio_button_checked),
-      ),
-      findsNothing,
-    );
+        (_) async => true,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          cameraChannel,
+          null,
+        ),
+      );
+      final middle = tester.getCenter(find.byType(CaptureScreen)).dx;
+      double x(Key key) => tester.getCenter(find.byKey(key)).dx;
+      expect(x(Keys.shutter), closeTo(middle, 1));
+      expect(x(Keys.videoToggle), lessThan(middle - 40));
+      // A drawn shutter, not the radio button glyph.
+      expect(
+        find.descendant(
+          of: find.byKey(Keys.shutter),
+          matching: find.byIcon(Icons.radio_button_checked),
+        ),
+        findsNothing,
+      );
 
-    await tester.tap(find.byKey(Keys.videoToggle));
-    await booted.until(
-      () => find.byKey(Keys.captureTimer).evaluate().isNotEmpty,
-    );
-    expect(x(Keys.videoToggle), closeTo(middle, 1));
-    expect(x(Keys.shutter), lessThan(middle - 40));
-    expect(
-      tester.widget<IconButton>(find.byKey(Keys.shutter)).onPressed,
-      isNull,
-    );
+      await tester.tap(find.byKey(Keys.videoToggle));
+      await booted.until(
+        () => find.byKey(Keys.captureTimer).evaluate().isNotEmpty,
+      );
+      expect(x(Keys.videoToggle), closeTo(middle, 1));
+      expect(x(Keys.shutter), lessThan(middle - 40));
+      expect(
+        tester.widget<IconButton>(find.byKey(Keys.shutter)).onPressed,
+        isNull,
+      );
 
-    await tester.tap(find.byKey(Keys.videoToggle));
-    await booted.until(() => x(Keys.shutter) > middle - 1);
-    // Let the photo camera come back, so the screen can shut down cleanly.
-    await booted.until(
-      () =>
-          booted.camera.opened.length == 3 &&
-          find.byKey(Keys.preview).evaluate().isNotEmpty,
-    );
-    await tester.pump(const Duration(milliseconds: 200));
-  });
+      await tester.tap(find.byKey(Keys.videoToggle));
+      await booted.until(() => x(Keys.shutter) > middle - 1);
+      // Let the photo camera come back, so the screen can shut down cleanly.
+      await booted.until(
+        () =>
+            booted.camera.opened.length == 3 &&
+            find.byKey(Keys.preview).evaluate().isNotEmpty,
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+    },
+  );
 
   testWidgets('upright, the controls sit in bars outside the picture', (
     tester,
@@ -326,11 +339,7 @@ void main() {
   });
 
   testWidgets('a missing camera offers Retry, which opens it', (tester) async {
-    final booted = await _boot(
-      tester,
-      _LateCamera.new,
-      waitForPreview: false,
-    );
+    final booted = await _boot(tester, _LateCamera.new, waitForPreview: false);
     await booted.until(() => find.text('No camera').evaluate().isNotEmpty);
     expect(find.byKey(Keys.preview), findsNothing);
     (booted.camera as _LateCamera).present = true;

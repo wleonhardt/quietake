@@ -1,5 +1,6 @@
 import '../test_support/integration_binding.dart';
 import '../test_support/library_controls.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -373,9 +374,9 @@ void main() {
             copied.add(id);
             final directory = Directory(call.arguments['directory'] as String);
             await directory.create(recursive: true);
-            return (await File(
-              '${external.path}/$id',
-            ).copy('${directory.path}/$id')).path;
+            return (await File('${external.path}/$id')
+                    .copy('${directory.path}/$id'))
+                .path;
           default:
             return null;
         }

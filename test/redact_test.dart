@@ -24,24 +24,27 @@ List<int> _at(Uint8List px, int x, int y) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('a region becomes one black block and the rest keeps its pixels', () async {
-    final source = await gradientPng();
-    final before = await _pixels(source);
-    final out = await redactToPng(source, [
-      const ui.Rect.fromLTRB(0.25, 0.25, 0.75, 0.75),
-    ]);
-    final after = await _pixels(out);
-    // Outside the region nothing changed.
-    expect(_at(after, 2, 2), _at(before, 2, 2));
-    expect(_at(after, 62, 40), _at(before, 62, 40));
-    // Inside, every pixel is opaque black: nothing of the source remains,
-    // not even an average colour (decision 024, owner 2026-11-18).
-    final colors = {
-      for (var y = 16; y < 48; y++)
-        for (var x = 16; x < 48; x++) _at(after, x, y).join(','),
-    };
-    expect(colors, {'0,0,0,255'});
-  });
+  test(
+    'a region becomes one black block and the rest keeps its pixels',
+    () async {
+      final source = await gradientPng();
+      final before = await _pixels(source);
+      final out = await redactToPng(source, [
+        const ui.Rect.fromLTRB(0.25, 0.25, 0.75, 0.75),
+      ]);
+      final after = await _pixels(out);
+      // Outside the region nothing changed.
+      expect(_at(after, 2, 2), _at(before, 2, 2));
+      expect(_at(after, 62, 40), _at(before, 62, 40));
+      // Inside, every pixel is opaque black: nothing of the source remains,
+      // not even an average colour (decision 024, owner 2026-11-18).
+      final colors = {
+        for (var y = 16; y < 48; y++)
+          for (var x = 16; x < 48; x++) _at(after, x, y).join(','),
+      };
+      expect(colors, {'0,0,0,255'});
+    },
+  );
 
   test(
     'a photo over the pixel limit is scaled down before it is read',

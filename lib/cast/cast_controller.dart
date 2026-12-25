@@ -105,11 +105,7 @@ class CastController extends ChangeNotifier {
       // The receiver and Google's Cast metadata get a plain label, never the
       // file name, which is the capture time.
       await backend
-          .load(
-            url,
-            item.contentType,
-            title: item.isVideo ? 'Video' : 'Photo',
-          )
+          .load(url, item.contentType, title: item.isVideo ? 'Video' : 'Photo')
           .timeout(loadTimeout);
       if (shown == _shown) _error = null;
     } catch (e) {

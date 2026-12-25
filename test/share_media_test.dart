@@ -378,7 +378,10 @@ void main() {
   test('a PNG copy loses its text chunks unless metadata is kept', () async {
     // A tEXt chunk right after the 33-byte signature and header.
     final plain = await gradientPng();
-    final body = [...'tEXt'.codeUnits, ...'Comment\x00GPSLatitude=37.8'.codeUnits];
+    final body = [
+      ...'tEXt'.codeUnits,
+      ...'Comment\x00GPSLatitude=37.8'.codeUnits,
+    ];
     final crc = getCrc32(body);
     final png = Uint8List.fromList([
       ...plain.sublist(0, 33),
@@ -405,7 +408,12 @@ void main() {
       }
       return '';
     });
-    await shareMediaCopies(vault, [photo], origin: origin, isActive: () => true);
+    await shareMediaCopies(
+      vault,
+      [photo],
+      origin: origin,
+      isActive: () => true,
+    );
     await shareMediaCopies(
       vault,
       [photo],
