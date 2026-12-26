@@ -82,11 +82,13 @@ class PortableBackup {
       }
       final files = <Map<String, Object>>[];
       final inputs = <Map<String, String>>[];
+      final digested = <(File, int, DateTime)>[];
       var size = 0;
       for (var i = 0; i <= media.length; i++) {
         _check(isCancelled);
         final file = i == media.length ? catalog : media[i];
         final length = await file.length();
+        digested.add((file, length, await file.lastModified()));
         size += length;
         if (size > maxBytes - 8 * 1024 * 1024) {
           throw const FormatException('Backup exceeds the 2 GiB ZIP limit');
@@ -127,6 +129,15 @@ class PortableBackup {
         onProgress: onProgress,
       );
       _check(isCancelled);
+      // The worker read every container a second time. One replaced since its
+      // digest would give a ZIP that fails its own check at restore
+      // (decision 050).
+      for (final (file, length, modified) in digested) {
+        final now = await file.stat();
+        if (now.size != length || now.modified != modified) {
+          throw const FormatException('A capture changed during the backup');
+        }
+      }
       if (await output.length() > maxBytes) {
         throw const FormatException('Backup size limit exceeded');
       }
