@@ -237,6 +237,40 @@ void main() {
   });
 
   test(
+    'export fails when a capture is replaced after its digest was taken',
+    () async {
+      final item = (await vault.list()).single;
+      final other = await File('${root.path}/other')
+          .writeAsBytes(List.filled(64, 7));
+      final replacement = await vault.encryptFile(
+        other,
+        File('${root.path}/replacement'),
+      );
+      var replaced = false;
+      await expectLater(
+        backup.export(
+          archive,
+          isCancelled: () {
+            // The manifest exists once every digest is taken; the first check
+            // after that runs before the ZIP worker opens any file.
+            if (!replaced &&
+                root
+                    .listSync(recursive: true)
+                    .any((e) => e.path.endsWith('/manifest.shtr'))) {
+              replacement.copySync(item.path);
+              replaced = true;
+            }
+            return false;
+          },
+        ),
+        throwsFormatException,
+      );
+      expect(replaced, isTrue);
+      expect(await archive.exists(), isFalse);
+    },
+  );
+
+  test(
     'unknown ZIP paths are rejected without extracting outside owned staging',
     () async {
       final zip = ZipEncoder().encode(

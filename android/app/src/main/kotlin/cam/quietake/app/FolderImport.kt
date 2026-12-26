@@ -79,7 +79,7 @@ class FolderImport(private val activity: Activity) {
                             if (subfolders && depth < MAX_DEPTH) next.add(it.getString(0))
                             continue
                         }
-                        entries.add(mapOf("id" to it.getString(0), "name" to it.getString(1)))
+                        entry(it.getString(0), it.getString(1))?.let(entries::add)
                         // One more than the Dart limit so it can refuse the folder.
                         if (entries.size > 10001) break
                     }
@@ -132,7 +132,16 @@ class FolderImport(private val activity: Activity) {
         }
     }
 
-    companion object { const val MAX_DEPTH = 6 }
+    companion object {
+        const val MAX_DEPTH = 6
+
+        /**
+         * A provider may return no display name; the last part of the document ID stands in,
+         * as [copy] already reads the file type from it. Without an ID nothing can be copied.
+         */
+        fun entry(id: String?, name: String?): Map<String, String>? =
+            if (id == null) null else mapOf("id" to id, "name" to (name ?: id.substringAfterLast('/')))
+    }
 
     fun cancel() { cancelled = true }
 

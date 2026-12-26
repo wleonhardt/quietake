@@ -115,6 +115,8 @@ class PendingCrypto {
             final chunk = await raf.read(1 << 20);
             if (chunk.isEmpty) break;
             sink.add(chunk);
+            // Wait for the disk, or the whole body queues in memory.
+            await sink.flush();
           }
         } finally {
           await sink.close();
