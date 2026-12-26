@@ -366,9 +366,14 @@ class SyncController extends ChangeNotifier {
         if (!confirmed.contains(f.uri.pathSegments.last))
           f.uri.pathSegments.last,
     ];
-    final names = await vault.catalog.assignRemoteNames(waiting.take(maxBackgroundNames ~/ 2));
+    final names = await vault.catalog.assignRemoteNames(
+      waiting.take(maxBackgroundNames ~/ 2),
+    );
     return {
-      for (final n in [...waiting.take(maxBackgroundNames ~/ 2), ...deleted.take(maxBackgroundNames ~/ 2)])
+      for (final n in [
+        ...waiting.take(maxBackgroundNames ~/ 2),
+        ...deleted.take(maxBackgroundNames ~/ 2),
+      ])
         if (names.remoteFor(n) != n) n: names.remoteFor(n),
     };
   }

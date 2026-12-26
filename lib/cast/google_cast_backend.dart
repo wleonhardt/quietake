@@ -25,22 +25,25 @@ class GoogleCastBackend implements CastBackend {
   final _devicesById = <String, GoogleCastDevice>{};
 
   Future<void> _ensureInit() => _init ??= () async {
-        const appId = GoogleCastDiscoveryCriteria.kDefaultApplicationId;
-        final GoogleCastOptions options = Platform.isIOS
-            ? IOSGoogleCastOptions(
-                GoogleCastDiscoveryCriteriaInitialize.initWithApplicationID(appId),
-                stopCastingOnAppTerminated: true,
-              )
-            : GoogleCastOptionsAndroid(appId: appId, stopCastingOnAppTerminated: true);
-        try {
-          await GoogleCastContext.instance
-              .setSharedInstanceWithOptions(options)
-              .timeout(const Duration(seconds: 15));
-        } catch (e) {
-          _init = null; // allow a retry on the next cast action
-          throw StateError('Cast SDK did not start: $e');
-        }
-      }();
+    const appId = GoogleCastDiscoveryCriteria.kDefaultApplicationId;
+    final GoogleCastOptions options = Platform.isIOS
+        ? IOSGoogleCastOptions(
+            GoogleCastDiscoveryCriteriaInitialize.initWithApplicationID(appId),
+            stopCastingOnAppTerminated: true,
+          )
+        : GoogleCastOptionsAndroid(
+            appId: appId,
+            stopCastingOnAppTerminated: true,
+          );
+    try {
+      await GoogleCastContext.instance
+          .setSharedInstanceWithOptions(options)
+          .timeout(const Duration(seconds: 15));
+    } catch (e) {
+      _init = null; // allow a retry on the next cast action
+      throw StateError('Cast SDK did not start: $e');
+    }
+  }();
 
   @override
   Stream<List<CastDevice>> get devices =>
@@ -52,7 +55,9 @@ class GoogleCastBackend implements CastBackend {
       });
 
   @override
-  Stream<void> get disconnected => GoogleCastSessionManager.instance.currentSessionStream
+  Stream<void> get disconnected => GoogleCastSessionManager
+      .instance
+      .currentSessionStream
       .map((s) => s?.connectionState == GoogleCastConnectState.connected)
       .distinct()
       .skipWhile((active) => !active)
@@ -66,7 +71,8 @@ class GoogleCastBackend implements CastBackend {
   }
 
   @override
-  Future<void> stopDiscovery() => GoogleCastDiscoveryManager.instance.stopDiscovery();
+  Future<void> stopDiscovery() =>
+      GoogleCastDiscoveryManager.instance.stopDiscovery();
 
   @override
   Future<void> connect(CastDevice device) async {
@@ -75,15 +81,21 @@ class GoogleCastBackend implements CastBackend {
     if (d == null) throw StateError('device ${device.name} no longer visible');
     // Native acceptance only starts route selection; media needs a connected session.
     final ready = _connection = Completer<bool>();
-    final subscription = GoogleCastSessionManager.instance.currentSessionStream.listen((session) {
-      if (!ready.isCompleted && session?.connectionState == GoogleCastConnectState.connected &&
-          session?.device?.uniqueID == device.id) {
-        ready.complete(true);
-      }
-    });
+    final subscription = GoogleCastSessionManager.instance.currentSessionStream
+        .listen((session) {
+          if (!ready.isCompleted &&
+              session?.connectionState == GoogleCastConnectState.connected &&
+              session?.device?.uniqueID == device.id) {
+            ready.complete(true);
+          }
+        });
     try {
-      final ok = await GoogleCastSessionManager.instance.startSessionWithDevice(d);
-      if (!ok) throw StateError('could not start a session with ${device.name}');
+      final ok = await GoogleCastSessionManager.instance.startSessionWithDevice(
+        d,
+      );
+      if (!ok) {
+        throw StateError('could not start a session with ${device.name}');
+      }
       if (!await ready.future.timeout(const Duration(seconds: 30))) {
         throw StateError('Cast connection cancelled');
       }

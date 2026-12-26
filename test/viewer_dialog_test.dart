@@ -76,7 +76,10 @@ void main() {
             ),
           );
           await tester.pump();
-          expect(tester.getSize(find.byType(AppBar)).height, lessThanOrEqualTo(56));
+          expect(
+            tester.getSize(find.byType(AppBar)).height,
+            lessThanOrEqualTo(56),
+          );
           final title = tester.renderObject<RenderParagraph>(
             find.byKey(Keys.viewerPosition),
           );

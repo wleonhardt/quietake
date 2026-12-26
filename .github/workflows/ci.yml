@@ -104,6 +104,7 @@ jobs:
           cd "$source_root"
           test ! -e android/key.properties
           flutter pub get --enforce-lockfile
+          dart format --output=none --set-exit-if-changed .
           flutter analyze --no-pub
           flutter test --no-pub
           python3 -m unittest discover -s tool -p '*_test.py'

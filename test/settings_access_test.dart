@@ -729,7 +729,10 @@ void main() {
         for (var i = 0; i < 100; i++) {
           await Future<void>.delayed(const Duration(milliseconds: 50));
           await tester.pump();
-          if (find.text('Renamed 1 file on the backup server.').evaluate().isNotEmpty) {
+          if (find
+              .text('Renamed 1 file on the backup server.')
+              .evaluate()
+              .isNotEmpty) {
             break;
           }
         }

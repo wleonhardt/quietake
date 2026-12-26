@@ -112,7 +112,10 @@ void main() {
             await tester.pump();
           }
           expect(find.byKey(Keys.preview), findsOneWidget);
-          expect(Theme.of(tester.element(find.byKey(Keys.shutter))).brightness, Brightness.dark);
+          expect(
+            Theme.of(tester.element(find.byKey(Keys.shutter))).brightness,
+            Brightness.dark,
+          );
           expect(find.byKey(Keys.cameraFlip).hitTestable(), findsOneWidget);
           for (final key in [
             Keys.shutter,

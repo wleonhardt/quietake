@@ -397,9 +397,7 @@ void main() {
     stale(key.copy());
     await tester.pump();
     expect(find.byKey(Keys.lockUnlock).hitTestable(), findsOneWidget);
-    tester
-        .widget<LockScreen>(find.byType(LockScreen))
-        .onUnlocked(key.copy());
+    tester.widget<LockScreen>(find.byType(LockScreen)).onUnlocked(key.copy());
     await tester.pump();
     expect(find.byKey(Keys.lockUnlock).hitTestable(), findsNothing);
     await tester.pumpWidget(const SizedBox());

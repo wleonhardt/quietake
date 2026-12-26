@@ -15,7 +15,10 @@ Future<Vault> openTestVault() async {
   // Automatic sync in development tests must never reuse real NAS settings.
   await const SyncSettings(url: '', username: '', password: '').save();
   final sodium = await SodiumSumoInit.init();
-  final store = MasterKeyStore(sodium, await getApplicationDocumentsDirectory());
+  final store = MasterKeyStore(
+    sodium,
+    await getApplicationDocumentsDirectory(),
+  );
   var key = await store.cachedKey();
   if (key == null) {
     key = sodium.crypto.secretBox.keygen();

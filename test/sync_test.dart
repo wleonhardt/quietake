@@ -145,21 +145,24 @@ void main() {
     expect(sync.confirmedMedia, isNot(contains('missing.jpg.shtr')));
   });
 
-  test('a skipped server file does not stop other captures from syncing', () async {
-    await addLocal('first.jpg', 1000);
-    await sync.sync();
-    server.files['foreign.jpg.shtr'] = List.filled(200, 7);
-    await addLocal('second.jpg', 1000);
-    final report = await sync.sync();
-    expect(report.skipped, 1);
-    expect(report.pushed, 1);
-    expect(server.files.keys, contains('second.jpg.shtr'));
-    expect(server.files['foreign.jpg.shtr'], List.filled(200, 7));
-    expect(
-      (await vault.list()).map((f) => f.uri.pathSegments.last),
-      unorderedEquals(['first.jpg.shtr', 'second.jpg.shtr']),
-    );
-  });
+  test(
+    'a skipped server file does not stop other captures from syncing',
+    () async {
+      await addLocal('first.jpg', 1000);
+      await sync.sync();
+      server.files['foreign.jpg.shtr'] = List.filled(200, 7);
+      await addLocal('second.jpg', 1000);
+      final report = await sync.sync();
+      expect(report.skipped, 1);
+      expect(report.pushed, 1);
+      expect(server.files.keys, contains('second.jpg.shtr'));
+      expect(server.files['foreign.jpg.shtr'], List.filled(200, 7));
+      expect(
+        (await vault.list()).map((f) => f.uri.pathSegments.last),
+        unorderedEquals(['first.jpg.shtr', 'second.jpg.shtr']),
+      );
+    },
+  );
 
   test(
     'different-size remote copy is preserved instead of silently repaired',
@@ -177,8 +180,8 @@ void main() {
       expect(
         server.log.where(
           (line) =>
-              line.startsWith('DELETE ') || line.contains('a.jpg.shtr') &&
-                  line.startsWith('PUT '),
+              line.startsWith('DELETE ') ||
+              line.contains('a.jpg.shtr') && line.startsWith('PUT '),
         ),
         isEmpty,
       );

@@ -154,10 +154,14 @@ void main() {
         await tester.tap(find.byKey(Keys.settingsBackupOpen));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.byKey(Keys.settingsUser));
-        expect(tester.getSize(find.byKey(Keys.settingsSave)).width,
-          tester.getSize(find.byKey(Keys.settingsTest)).width);
-        expect(tester.getSize(find.byKey(Keys.settingsSave)).width,
-          tester.getSize(find.byKey(Keys.settingsUrl)).width);
+        expect(
+          tester.getSize(find.byKey(Keys.settingsSave)).width,
+          tester.getSize(find.byKey(Keys.settingsTest)).width,
+        );
+        expect(
+          tester.getSize(find.byKey(Keys.settingsSave)).width,
+          tester.getSize(find.byKey(Keys.settingsUrl)).width,
+        );
         expect(
           tester.getSize(find.byKey(Keys.settingsUrl)).width,
           lessThanOrEqualTo(600),
@@ -253,7 +257,9 @@ void main() {
         await tester.tap(find.byKey(Keys.settingsBackupOpen));
         await tester.pumpAndSettle();
         final disconnect = find.text(
-          configured ? 'Disconnect backup server' : 'Clear saved backup server details',
+          configured
+              ? 'Disconnect backup server'
+              : 'Clear saved backup server details',
         );
         await tester.scrollUntilVisible(
           disconnect,
@@ -264,7 +270,10 @@ void main() {
         await tester.ensureVisible(disconnect);
         await tester.tap(disconnect);
         await tester.pumpAndSettle();
-        expect(find.textContaining('Pending deletions on the server'), findsOneWidget);
+        expect(
+          find.textContaining('Pending deletions on the server'),
+          findsOneWidget,
+        );
         await tester.tap(
           find.text(
             confirm ? (configured ? 'Disconnect' : 'Clear details') : 'Cancel',

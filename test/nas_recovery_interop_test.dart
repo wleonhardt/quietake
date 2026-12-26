@@ -30,9 +30,7 @@ void main() {
           .writeAsString(box);
       final cases = {
         'photo.bin.shtr': <int>[1, 2, 3],
-        'quietake.catalog': utf8.encode(
-          '{"version":1,"albums":{},"items":{}}',
-        ),
+        'quietake.catalog': utf8.encode('{"version":1,"albums":{},"items":{}}'),
       };
       for (final item in cases.entries) {
         final sink = File('${containers.path}/${item.key}').openWrite();

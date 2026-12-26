@@ -60,9 +60,9 @@ void main() {
           find.byType(CameraPreview),
         );
         final camera = previews.singleOrNull?.controller;
-        final video = tester.widgetList<IconButton>(
-          find.byKey(Keys.videoToggle),
-        ).singleOrNull;
+        final video = tester
+            .widgetList<IconButton>(find.byKey(Keys.videoToggle))
+            .singleOrNull;
         fail(
           'timed out after $timeout; status=$status; '
           'cast=${app.session.cast.isCasting}; loaded=${app.backend.loadedType}; '

@@ -20,12 +20,16 @@ void main() {
     expect(source, contains('captures > $maxBackupCaptures'));
     expect(
       source,
-      contains('const maxListingBytes = ${maxListingBytes ~/ (1024 * 1024)} * 1024 * 1024'),
+      contains(
+        'const maxListingBytes = ${maxListingBytes ~/ (1024 * 1024)} * 1024 * 1024',
+      ),
     );
     // The tool reads a catalog up to twice the app's limit.
     expect(
       names,
-      contains('const maxCatalogBytes = ${2 * maxCatalogBytes ~/ (1024 * 1024)} << 20'),
+      contains(
+        'const maxCatalogBytes = ${2 * maxCatalogBytes ~/ (1024 * 1024)} << 20',
+      ),
     );
   });
   test('the Android background uploader accepts what the app can produce', () {
@@ -44,7 +48,10 @@ void main() {
     final uploads = File(
       'android/app/src/main/kotlin/cam/quietake/app/BackgroundUploads.kt',
     ).readAsStringSync();
-    expect(uploads, contains('const val MAX_REMOTE_NAMES = $maxBackgroundNames'));
+    expect(
+      uploads,
+      contains('const val MAX_REMOTE_NAMES = $maxBackgroundNames'),
+    );
     final connection = RegExp(
       r'const val MAX_CONNECTION_BYTES = (\d+) \* 1024 \* 1024',
     ).firstMatch(uploads);

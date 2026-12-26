@@ -127,10 +127,7 @@ void main() {
         await tap(tester, Keys.librarySelect);
         await tap(tester, Keys.librarySelectAll);
         await tap(tester, Keys.libraryShare);
-        expect(
-          find.text('Remove metadata from photo copies'),
-          findsOneWidget,
-        );
+        expect(find.text('Remove metadata from photo copies'), findsOneWidget);
         await tap(tester, Keys.shareConfirm);
         await until(
           tester,
