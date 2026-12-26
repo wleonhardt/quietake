@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:sodium/sodium_sumo.dart';
 import 'package:crypto/crypto.dart' as hashes;
@@ -175,7 +176,7 @@ class PortableBackup {
       );
       _check(isCancelled);
       final manifest = File('${work.path}/$_manifest');
-      final clear = <int>[];
+      final clear = BytesBuilder(copy: false);
       await for (final chunk in vault.crypto.decrypt(
         manifest.openRead(),
         key,
@@ -184,9 +185,9 @@ class PortableBackup {
         if (clear.length + chunk.length > 4 * 1024 * 1024) {
           throw const FormatException('Backup manifest limit exceeded');
         }
-        clear.addAll(chunk);
+        clear.add(chunk);
       }
-      final decoded = jsonDecode(utf8.decode(clear));
+      final decoded = jsonDecode(utf8.decode(clear.takeBytes()));
       if (decoded is! Map<String, dynamic> ||
           decoded['version'] != 1 ||
           decoded['hash'] != 'sha256' ||
