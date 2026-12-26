@@ -220,7 +220,12 @@ void main() {
       final player = tester
           .widget<VideoPlayer>(find.byKey(Keys.viewerVideo))
           .controller;
-      await player.pause();
+      // Pause through the viewer once its autoplay has started. A pause on the
+      // controller alone leaves the viewer wanting to play, and an autoplay
+      // that lands after it runs the video under the checks below.
+      await until(tester, () => player.value.isPlaying);
+      await tester.tap(find.byKey(Keys.viewerPlay));
+      await until(tester, () => !player.value.isPlaying);
       await player.seekTo(Duration.zero);
       await tester.pump();
       await tester.tap(find.byKey(Keys.viewerMute));
