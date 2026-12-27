@@ -38,8 +38,9 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
   Last passed on 2026-12-23 at `7523859` (the merge of the key drop behind the
   lock screen and policy draft H). Repeat it if `main` changes before the
   release.
-- `pubspec.yaml` holds the version to release. It is `1.0.0+6` now; the last
-  tag is `v1.0.0+4`. Play already holds version code 5 (a bundle uploaded on
+- `pubspec.yaml` holds the version to release. It is `1.0.0+6` now, tagged
+  `v1.0.0+6` and on the internal testing track since 2026-12-27; the tag
+  before it is `v1.0.0+4`. Play already holds version code 5 (a bundle uploaded on
   2026-11-01, active on the internal testing track, seen in Play Console on
   2026-12-26), and Play accepts a version code only once, so the rebuild
   takes 6.
