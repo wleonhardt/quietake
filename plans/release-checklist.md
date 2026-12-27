@@ -3,7 +3,7 @@
 Status: draft, 2026-12-17. Written by the agent for the owner; not yet approved.
 
 This is the order of work for the first Play release of `cam.quietake.app`
-version 1.0.0 (5). iOS is not part of it. Each step says who can do it. "Owner"
+version 1.0.0 (6). iOS is not part of it. Each step says who can do it. "Owner"
 means only the owner: the agent does not read signing files, type passwords, or
 use Play Console. Facts that were not checked are marked "not verified".
 
@@ -38,8 +38,11 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
   Last passed on 2026-12-23 at `7523859` (the merge of the key drop behind the
   lock screen and policy draft H). Repeat it if `main` changes before the
   release.
-- `pubspec.yaml` holds the version to release. It is `1.0.0+5` now; the last
-  tag is `v1.0.0+4`.
+- `pubspec.yaml` holds the version to release. It is `1.0.0+6` now; the last
+  tag is `v1.0.0+4`. Play already holds version code 5 (a bundle uploaded on
+  2026-11-01, active on the internal testing track, seen in Play Console on
+  2026-12-26), and Play accepts a version code only once, so the rebuild
+  takes 6.
 
 ## 4. Signed bundle (owner)
 
@@ -52,7 +55,7 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
   without `--expect-unsigned`. It rejects an unsigned bundle and a debug
   certificate.
 - Keep `build/private-symbols` privately; it is needed to read crash traces.
-- Tag the release commit (`v1.0.0+5`) after the bundle is accepted by Play.
+- Tag the release commit (`v1.0.0+6`) after the bundle is accepted by Play.
 
 ## 5. Play Console (owner)
 
@@ -65,7 +68,7 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
 
 ## 6. Checks on a real phone, from Play (owner, agent can assist if authorized)
 
-- Upgrade from the Play-delivered +4 to +5 on a phone that holds a vault. The
+- Upgrade from the Play-delivered +5 to +6 on a phone that holds a vault. The
   vault opens, captures play, and backup still verifies. Keep a copy of the
   original vault and backup; restore old backups only into a separate empty
   target.
