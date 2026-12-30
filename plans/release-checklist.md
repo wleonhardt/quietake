@@ -61,8 +61,10 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
 ## 5. Play Console (owner)
 
 Seen in Play Console on 2026-12-29: the app is a "Draft app" with the temporary
-name "cam.quietake.app (unreviewed)" and production is inactive. Ten of the
-eleven setup tasks on the dashboard are ticked. Closed testing is still locked.
+name "cam.quietake.app (unreviewed)" and production is inactive. All eleven
+setup tasks are done: the dashboard no longer shows the setup list and closed
+testing is unlocked. The changes wait in Publishing overview; nothing was sent
+for review.
 The answers come from `plans/store-listing.md`, approved on 2026-12-23.
 
 - Done 2026-12-27: the signed bundle is on the internal testing track.
@@ -79,11 +81,13 @@ The answers come from `plans/store-listing.md`, approved on 2026-12-23.
   chat. The category is "All Other App Types", the contact email is
   `hello@quietake.cam` and every question is answered "No". The ratings are
   ESRB Everyone, PEGI 3, USK all ages, ClassInd all ages and IARC generic 3+.
-- Open: store listing. The name, both descriptions, the icon, the feature
-  graphic and the eight phone screenshots (in the approved order) are saved as a
-  draft. The Review step asks for an "AI asset declaration" (label the assets
-  as created or edited using AI, or not). The owner must choose; the draft in
-  `plans/store-listing.md` has no answer for it.
+- Done 2026-12-29: store listing. The name `Quietake: Private Camera`, both
+  descriptions, the icon, the feature graphic and the eight phone screenshots
+  (in the approved order) are saved. In the "AI asset declaration" the icon and
+  the feature graphic are labeled as created or edited using AI, because the
+  owner said an AI tool drew the icon. The screenshots are real captures and
+  are not labeled. Google shows an AI label on labeled assets in the store.
+- Next: set up the closed testing track and promote `1.0.0 (6)` to it.
 - The Console shows a "Declare your trader status" banner for the developer
   account. Not verified: what it asks and whether it blocks a release.
 - Verified 2026-12-29: this account must run a closed test before it can apply
