@@ -60,12 +60,24 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
 
 ## 5. Play Console (owner)
 
-- Enter the listing, artwork, content rating, app access note, Data safety
-  answers and the privacy policy URL from `plans/store-listing.md`.
-- Upload the signed bundle to the internal testing track first.
-- Not verified: whether this developer account must run a closed test with 12
-  testers for 14 days before production. Play Console shows the requirement on
-  the production track page.
+Seen in Play Console on 2026-12-29: the app is a "Draft app" with the temporary
+name "cam.quietake.app (unreviewed)", production is inactive, and none of the
+eleven setup tasks on the dashboard is ticked. The answers for all of them are
+in `plans/store-listing.md`; they were approved on 2026-12-23 but not entered.
+
+- Done 2026-12-27: the signed bundle is on the internal testing track.
+- Enter the eleven setup tasks. Closed testing stays locked until they are done:
+  privacy policy, sign in details (app access note), ads, content rating, target
+  audience, Data safety, government apps, financial features, health, app
+  category and contact details, store listing (text and artwork).
+- The Console shows a "Declare your trader status" banner for the developer
+  account. Not verified: what it asks and whether it blocks a release.
+- Verified 2026-12-29: this account must run a closed test before it can apply
+  for production. The dashboard asks for a published closed testing release, at
+  least 12 testers opted in (0 now) and a closed test that runs with at least 12
+  testers for at least 14 days. The three internal testers do not count.
+- Then "Apply for production" and answer Google's questions about the closed
+  test. Not verified: how long Google takes to answer.
 
 ## 6. Checks on a real phone, from Play (owner, agent can assist if authorized)
 
