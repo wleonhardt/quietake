@@ -60,12 +60,59 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
 
 ## 5. Play Console (owner)
 
-- Enter the listing, artwork, content rating, app access note, Data safety
-  answers and the privacy policy URL from `plans/store-listing.md`.
-- Upload the signed bundle to the internal testing track first.
-- Not verified: whether this developer account must run a closed test with 12
-  testers for 14 days before production. Play Console shows the requirement on
-  the production track page.
+Seen in Play Console on 2026-12-29: the app is a "Draft app" with the temporary
+name "cam.quietake.app (unreviewed)" and production is inactive. All eleven
+setup tasks are done: the dashboard no longer shows the setup list and closed
+testing is unlocked. The changes wait in Publishing overview; nothing was sent
+for review.
+The answers come from `plans/store-listing.md`, approved on 2026-12-23.
+
+- Done 2026-12-27: the signed bundle is on the internal testing track.
+- Done 2026-12-29: privacy policy, sign in details, ads, target audience, Data
+  safety, government apps, financial features, health, app category and contact
+  details were entered and saved. The advertising ID declaration ("No") was
+  saved too. Nothing was sent for review in Publishing overview.
+  - The contact details (email and website) were published at once; that dialog
+    only offers "Save and publish".
+  - The reviewer note for app access was not entered. The "No, nothing is
+    restricted" answer has no notes field.
+  - The tags Camera and Photography were not set.
+- Done 2026-12-29: content rating. The owner accepted IARC's Terms of Use in
+  chat. The category is "All Other App Types", the contact email is
+  `hello@quietake.cam` and every question is answered "No". The ratings are
+  ESRB Everyone, PEGI 3, USK all ages, ClassInd all ages and IARC generic 3+.
+- Done 2026-12-29: store listing. The name `Quietake: Private Camera`, both
+  descriptions, the icon, the feature graphic and the eight phone screenshots
+  (in the approved order) are saved. In the "AI asset declaration" the icon and
+  the feature graphic are labeled as created or edited using AI, because the
+  owner said an AI tool drew the icon. The screenshots are real captures and
+  are not labeled. Google shows an AI label on labeled assets in the store.
+- Done 2026-12-29: the "Closed testing - Alpha" track is set up. The country is
+  the United States, the tester list is "Quietake personal internal test"
+  (three people), the feedback address is `hello@quietake.cam`, and release
+  `6 (1.0.0)` with the approved en-US release notes is saved on the track.
+- Done 2026-12-29: the owner approved the submission and all 14 changes were
+  sent. Publishing overview shows "Changes in review". The Console runs its
+  quick checks once more and sends the changes to Google when they pass; the
+  first run passed. Google states that reviews are typically completed within
+  7 days. Managed publishing is off, so approved changes go live at once.
+  Not verified: that the second quick check passed.
+- Seen 2026-12-30: Google approved and published the changes. Publishing
+  overview shows "Last published on December 29, 2026" and no changes in
+  review. The "Closed testing - Alpha" track is Active with release `6 (1.0.0)`.
+- Done 2026-12-30: trader status. The owner declared the developer account a
+  non-trader account and consented to the public developer profile. The public
+  developer email was changed to `hello@quietake.cam` first; the profile also
+  shows the owner's legal name and country. The banner is gone.
+- Next: get at least 12 testers opted in to the closed test. The list has three
+  people now. Testers join at
+  `https://play.google.com/apps/testing/cam.quietake.app`.
+- Verified 2026-12-29: this account must run a closed test before it can apply
+  for production. The dashboard asks for a published closed testing release, at
+  least 12 testers opted in (0 now) and a closed test that runs with at least 12
+  testers for at least 14 days. The three internal testers do not count.
+- Then "Apply for production" and answer Google's questions about the closed
+  test. Not verified: how long Google takes to answer.
 
 ## 6. Checks on a real phone, from Play (owner, agent can assist if authorized)
 
