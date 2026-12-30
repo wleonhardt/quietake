@@ -97,10 +97,16 @@ The answers come from `plans/store-listing.md`, approved on 2026-12-23.
   first run passed. Google states that reviews are typically completed within
   7 days. Managed publishing is off, so approved changes go live at once.
   Not verified: that the second quick check passed.
-- Next: after approval, get at least 12 testers opted in to the closed test.
-  The list has three people now.
-- The Console shows a "Declare your trader status" banner for the developer
-  account. Not verified: what it asks and whether it blocks a release.
+- Seen 2026-12-30: Google approved and published the changes. Publishing
+  overview shows "Last published on December 29, 2026" and no changes in
+  review. The "Closed testing - Alpha" track is Active with release `6 (1.0.0)`.
+- Done 2026-12-30: trader status. The owner declared the developer account a
+  non-trader account and consented to the public developer profile. The public
+  developer email was changed to `hello@quietake.cam` first; the profile also
+  shows the owner's legal name and country. The banner is gone.
+- Next: get at least 12 testers opted in to the closed test. The list has three
+  people now. Testers join at
+  `https://play.google.com/apps/testing/cam.quietake.app`.
 - Verified 2026-12-29: this account must run a closed test before it can apply
   for production. The dashboard asks for a published closed testing release, at
   least 12 testers opted in (0 now) and a closed test that runs with at least 12
