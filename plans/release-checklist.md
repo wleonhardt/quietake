@@ -61,7 +61,7 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
 ## 5. Play Console (owner)
 
 Seen in Play Console on 2026-12-29: the app is a "Draft app" with the temporary
-name "cam.quietake.app (unreviewed)" and production is inactive. Nine of the
+name "cam.quietake.app (unreviewed)" and production is inactive. Ten of the
 eleven setup tasks on the dashboard are ticked. Closed testing is still locked.
 The answers come from `plans/store-listing.md`, approved on 2026-12-23.
 
@@ -75,8 +75,10 @@ The answers come from `plans/store-listing.md`, approved on 2026-12-23.
   - The reviewer note for app access was not entered. The "No, nothing is
     restricted" answer has no notes field.
   - The tags Camera and Photography were not set.
-- Open: content rating. The questionnaire states that completing it accepts
-  IARC's Terms of Service, so the owner must approve it first.
+- Done 2026-12-29: content rating. The owner accepted IARC's Terms of Use in
+  chat. The category is "All Other App Types", the contact email is
+  `hello@quietake.cam` and every question is answered "No". The ratings are
+  ESRB Everyone, PEGI 3, USK all ages, ClassInd all ages and IARC generic 3+.
 - Open: store listing. The name, both descriptions, the icon, the feature
   graphic and the eight phone screenshots (in the approved order) are saved as a
   draft. The Review step asks for an "AI asset declaration" (label the assets
