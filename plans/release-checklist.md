@@ -61,15 +61,27 @@ Lock as a key boundary (R90) was built the same day in the form the owner chose,
 ## 5. Play Console (owner)
 
 Seen in Play Console on 2026-12-29: the app is a "Draft app" with the temporary
-name "cam.quietake.app (unreviewed)", production is inactive, and none of the
-eleven setup tasks on the dashboard is ticked. The answers for all of them are
-in `plans/store-listing.md`; they were approved on 2026-12-23 but not entered.
+name "cam.quietake.app (unreviewed)" and production is inactive. Nine of the
+eleven setup tasks on the dashboard are ticked. Closed testing is still locked.
+The answers come from `plans/store-listing.md`, approved on 2026-12-23.
 
 - Done 2026-12-27: the signed bundle is on the internal testing track.
-- Enter the eleven setup tasks. Closed testing stays locked until they are done:
-  privacy policy, sign in details (app access note), ads, content rating, target
-  audience, Data safety, government apps, financial features, health, app
-  category and contact details, store listing (text and artwork).
+- Done 2026-12-29: privacy policy, sign in details, ads, target audience, Data
+  safety, government apps, financial features, health, app category and contact
+  details were entered and saved. The advertising ID declaration ("No") was
+  saved too. Nothing was sent for review in Publishing overview.
+  - The contact details (email and website) were published at once; that dialog
+    only offers "Save and publish".
+  - The reviewer note for app access was not entered. The "No, nothing is
+    restricted" answer has no notes field.
+  - The tags Camera and Photography were not set.
+- Open: content rating. The questionnaire states that completing it accepts
+  IARC's Terms of Service, so the owner must approve it first.
+- Open: store listing. The name, both descriptions, the icon, the feature
+  graphic and the eight phone screenshots (in the approved order) are saved as a
+  draft. The Review step asks for an "AI asset declaration" (label the assets
+  as created or edited using AI, or not). The owner must choose; the draft in
+  `plans/store-listing.md` has no answer for it.
 - The Console shows a "Declare your trader status" banner for the developer
   account. Not verified: what it asks and whether it blocks a release.
 - Verified 2026-12-29: this account must run a closed test before it can apply
