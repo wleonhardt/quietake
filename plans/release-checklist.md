@@ -87,7 +87,15 @@ The answers come from `plans/store-listing.md`, approved on 2026-12-23.
   the feature graphic are labeled as created or edited using AI, because the
   owner said an AI tool drew the icon. The screenshots are real captures and
   are not labeled. Google shows an AI label on labeled assets in the store.
-- Next: set up the closed testing track and promote `1.0.0 (6)` to it.
+- Done 2026-12-29: the "Closed testing - Alpha" track is set up. The country is
+  the United States, the tester list is "Quietake personal internal test"
+  (three people), the feedback address is `hello@quietake.cam`, and release
+  `6 (1.0.0)` with the approved en-US release notes is saved on the track.
+- Next (owner): Publishing overview holds 14 changes that are not yet submitted.
+  "Submit 14 changes for review" sends the listing, the declarations and the
+  closed testing release to Google. Managed publishing is off, so approved
+  changes go live without another step. The Console was still running its
+  quick checks when this was read; their result is not known.
 - The Console shows a "Declare your trader status" banner for the developer
   account. Not verified: what it asks and whether it blocks a release.
 - Verified 2026-12-29: this account must run a closed test before it can apply
