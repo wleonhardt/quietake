@@ -91,11 +91,14 @@ The answers come from `plans/store-listing.md`, approved on 2026-12-23.
   the United States, the tester list is "Quietake personal internal test"
   (three people), the feedback address is `hello@quietake.cam`, and release
   `6 (1.0.0)` with the approved en-US release notes is saved on the track.
-- Next (owner): Publishing overview holds 14 changes that are not yet submitted.
-  "Submit 14 changes for review" sends the listing, the declarations and the
-  closed testing release to Google. Managed publishing is off, so approved
-  changes go live without another step. The Console was still running its
-  quick checks when this was read; their result is not known.
+- Done 2026-12-29: the owner approved the submission and all 14 changes were
+  sent. Publishing overview shows "Changes in review". The Console runs its
+  quick checks once more and sends the changes to Google when they pass; the
+  first run passed. Google states that reviews are typically completed within
+  7 days. Managed publishing is off, so approved changes go live at once.
+  Not verified: that the second quick check passed.
+- Next: after approval, get at least 12 testers opted in to the closed test.
+  The list has three people now.
 - The Console shows a "Declare your trader status" banner for the developer
   account. Not verified: what it asks and whether it blocks a release.
 - Verified 2026-12-29: this account must run a closed test before it can apply
