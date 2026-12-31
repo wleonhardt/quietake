@@ -10,6 +10,13 @@ same time.
 
 ## Queue
 
+- Viewer increment of 2026-12-31, branch `claude/dev-loop-13`, on top of `claude/dev-loop-12`.
+  Fixed, each with a test that failed first: a slideshow kept the screen awake after a lock, so the
+  lock screen never slept (decision 017 is corrected); capture details could not scroll, so many
+  tags overflowed the dialog. Checks: `tool/check.sh` passed with 978 host tests. The viewer,
+  viewer interaction and privacy device files passed on the Android emulator and the iOS simulator.
+  The other 26 device files were not run on this branch, and no physical phone was used, so the
+  screen going dark was not observed. The import code was read and nothing was changed.
 - Camera increment of 2026-12-31, branch `claude/dev-loop-12`, on top of `claude/dev-loop-11`.
   Fixed, each with a test that failed first: a burst size changed in Settings did nothing until the
   app was restarted; opening the Library or Tags during a self timer countdown took the photo unseen
