@@ -10,6 +10,14 @@ same time.
 
 ## Queue
 
+- Share and recovery increment of 2026-12-31, branch `claude/dev-loop-16`, on top of
+  `claude/dev-loop-15`. Fixed, each with a test that failed first: one video over 512 MiB was packed
+  into an encrypted share that no reader opens; `quietake-recover` exited with 0 for a folder without
+  any Quietake file, also with `-check`. Checks: `tool/check.sh` passed with 981 host tests and the
+  recovery tool tests. The sharing device file passed on the Android emulator and the iOS simulator.
+  The other 28 device files were not run on this branch, and no physical phone was used. The new
+  share message is in English only, like the other share errors. The portable backup, restore
+  transaction and recovery words code was read and nothing was changed.
 - Folder import increment of 2026-12-31, branch `claude/dev-loop-15`, on top of
   `claude/dev-loop-14`. Fixed, each with a check that failed first: photos in a folder with more than
   10,000 files of other types were skipped without a message, on both platforms; on Android every
