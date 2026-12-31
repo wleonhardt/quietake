@@ -95,6 +95,8 @@ class FolderImport {
   final Directory staging;
   final MediaImporter _importer;
   static const maxFiles = 10000;
+
+  /// Files between two saves of the ledger and progress reports.
   static const chunkSize = 20;
   static const _supported = ['jpg', 'jpeg', 'png', 'mp4'];
 
@@ -121,46 +123,50 @@ class FolderImport {
     ];
     var handled = entries.length - pending.length;
     var imported = 0, duplicates = 0, failed = 0, cancelled = 0;
-    final digests = <int, Set<String>>{};
+    final known = KnownMedia();
     onProgress?.call(handled, entries.length);
-    for (var i = 0; i < pending.length; i += chunkSize) {
+    // One file at a time: the size limit then holds for each file, and only one
+    // plaintext copy exists at once.
+    for (final (i, entry) in pending.indexed) {
       if (isCancelled?.call() == true) {
         cancelled += pending.length - i;
         break;
       }
-      final chunk = pending.skip(i).take(chunkSize).toList();
-      final inputs = <ImportInput>[];
-      for (final entry in chunk) {
-        try {
-          final copy = await source.copyTo(entry, staging);
-          inputs.add(ImportInput(name: entry.name, path: copy.path));
-        } catch (_) {
-          inputs.add(
-            ImportInput(name: entry.name, error: 'Could not read this file.'),
-          );
-        }
+      ImportInput input;
+      try {
+        final copy = await source.copyTo(entry, staging);
+        input = ImportInput(name: entry.name, path: copy.path);
+      } catch (_) {
+        input = ImportInput(
+          name: entry.name,
+          error: 'Could not read this file.',
+        );
       }
       final results = await _importer.run(
-        inputs,
+        [input],
         isCancelled: isCancelled,
-        knownDigests: digests,
+        known: known,
       );
-      for (var j = 0; j < results.length; j++) {
-        switch (results[j].status) {
-          case ImportStatus.imported:
-            imported++;
-            ledger.done.add(chunk[j].id);
-          case ImportStatus.duplicate:
-            duplicates++;
-            ledger.done.add(chunk[j].id);
-          case ImportStatus.failed:
-            failed++;
-          case ImportStatus.cancelled:
-            cancelled++;
-        }
+      switch (results.single.status) {
+        case ImportStatus.imported:
+          imported++;
+          ledger.done.add(entry.id);
+        case ImportStatus.duplicate:
+          duplicates++;
+          ledger.done.add(entry.id);
+        case ImportStatus.failed:
+          failed++;
+        case ImportStatus.cancelled:
+          cancelled++;
       }
+      handled++;
+      if ((i + 1) % chunkSize == 0 && i + 1 < pending.length) {
+        await ledger.save();
+        onProgress?.call(handled, entries.length);
+      }
+    }
+    if (pending.isNotEmpty) {
       await ledger.save();
-      handled += chunk.length;
       onProgress?.call(handled, entries.length);
     }
     return FolderImportSummary(

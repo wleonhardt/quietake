@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import 'package:sodium/sodium_sumo.dart';
@@ -26,12 +27,26 @@ class ImportResult {
   final String message;
 }
 
+/// What is known of the captures already in the vault, to skip exact duplicates.
+/// Imports that run file by file share one, so the vault is listed once.
+class KnownMedia {
+  /// Captures by plaintext size, as they were at the first lookup.
+  Map<int, List<File>>? _bySize;
+  final _digests = <int, Set<String>>{};
+}
+
 /// Consumes only private picker copies. External originals never enter ingestion.
 class MediaImporter {
-  MediaImporter(this.vault, this.staging, {this.validate = validateImport});
+  MediaImporter(
+    this.vault,
+    this.staging, {
+    this.validate = validateImport,
+    @visibleForTesting this.batchBytes = maxBatchBytes,
+  });
   final Vault vault;
   final Directory staging;
   final Future<void> Function(File, String) validate;
+  final int batchBytes;
   static const maxBatchBytes = 512 * 1024 * 1024;
   static const maxPhotoPixels = 64 * 1000 * 1000;
 
@@ -42,16 +57,31 @@ class MediaImporter {
     return bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
   }
 
+  Future<Map<int, List<File>>> _bySize() async {
+    final sizes = <int, List<File>>{};
+    for (final existing in await vault.list()) {
+      try {
+        final size = await vault.crypto.plaintextLength(existing);
+        (sizes[size] ??= []).add(existing);
+      } on FormatException {
+        // Damaged existing media cannot prove a duplicate.
+      } on PathNotFoundException {
+        // Deleted since the listing.
+      }
+    }
+    return sizes;
+  }
+
   Future<List<ImportResult>> run(
     List<ImportInput> inputs, {
     bool Function()? isCancelled,
     void Function(ImportResult)? onResult,
-    Map<int, Set<String>>? knownDigests,
+    KnownMedia? known,
   }) async {
     final results = <ImportResult>[];
-    // Callers importing in chunks share this so the vault is scanned once.
-    final digests = knownDigests ?? <int, Set<String>>{};
-    var remaining = maxBatchBytes;
+    final media = known ?? KnownMedia();
+    final digests = media._digests;
+    var remaining = batchBytes;
     try {
       for (final input in inputs) {
         ImportResult result;
@@ -90,15 +120,16 @@ class MediaImporter {
             final hash = await _digest(file.openRead());
             if (!digests.containsKey(length)) {
               final hashes = <String>{};
-              for (final existing in await vault.list()) {
+              final bySize = media._bySize ??= await _bySize();
+              for (final existing in bySize[length] ?? const <File>[]) {
                 try {
-                  if (await vault.crypto.plaintextLength(existing) == length) {
-                    hashes.add(await _digest(vault.read(existing)));
-                  }
+                  hashes.add(await _digest(vault.read(existing)));
                 } on FormatException {
                   // Damaged existing media cannot prove a duplicate.
                 } on SodiumException {
                   // Authentication failure must not block a valid new import.
+                } on PathNotFoundException {
+                  // Deleted since the listing.
                 }
                 if (isCancelled?.call() == true) break;
               }
