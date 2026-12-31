@@ -196,6 +196,7 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
     if (state == AppLifecycleState.paused) _backgroundLock();
+    if (_foreground) _session?.server.ensureListening().ignore();
     _updateIdle();
   }
 

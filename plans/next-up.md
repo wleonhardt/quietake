@@ -10,6 +10,17 @@ same time.
 
 ## Queue
 
+- Playback and deletion increment of 2026-12-30, branch `claude/dev-loop-8`, on top of
+  `claude/dev-loop-7` (pull request 55). Fixed, each with a test: a finished video started over when
+  the app came back; a video resumed from the overlay stayed paused after that; "Delete all now"
+  stopped at the first capture it could not delete; a cast error stayed on screen after casting
+  ended; the playback server is bound again when iOS took its socket from the suspended app.
+  The last one follows Apple's documentation of suspended apps: the loss itself was not reproduced on
+  a device, and the test closes the socket by hand. The LAN server of a cast is not covered by it.
+  At `42264e7`: `tool/check.sh` passed, and the seven device test files the fixes touch (viewer,
+  viewer_interaction, recently_deleted, cast, capture, delete, lock) passed on the Android emulator
+  and the iOS simulator. The other 22 files were not run as separate files on this branch.
+  A single combined build of all device files was tried and rejected; see `plans/development-process.md`.
 - Reliability increment of 2026-12-30, branch `claude/dev-loop-7`: fixed the lens switch (flash
   and zoom), folder import size limit, concurrent deletes, previews of deleted captures, expiry of
   Recently deleted without an app restart, camera files left behind by a killed app (Android

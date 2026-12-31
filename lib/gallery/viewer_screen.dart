@@ -886,7 +886,11 @@ class _VideoPageState extends State<_VideoPage> with WidgetsBindingObserver {
   void _playback() {
     final player = _player;
     if (player == null || !player.value.isInitialized) return;
-    if (widget.active && _visible && _foreground && _wantsPlay) {
+    // play() starts a finished video over, so only a tap may do that.
+    final finished =
+        player.value.isCompleted ||
+        player.value.position >= player.value.duration;
+    if (widget.active && _visible && _foreground && _wantsPlay && !finished) {
       player.play();
     } else {
       player.pause();
@@ -1010,11 +1014,7 @@ class _VideoPageState extends State<_VideoPage> with WidgetsBindingObserver {
                                 ? context.l10n.viewerReplay
                                 : context.l10n.viewerPlay,
                             iconSize: 48,
-                            onPressed: () => completed
-                                ? player
-                                      .seekTo(Duration.zero)
-                                      .then((_) => player.play())
-                                : player.play(),
+                            onPressed: _togglePlayback,
                             icon: Icon(
                               completed ? Icons.replay : Icons.play_arrow,
                             ),

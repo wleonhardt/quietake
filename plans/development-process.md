@@ -106,7 +106,7 @@ Recurring churn and next improvements:
 | Permissions disappear during automatic uninstall | Preserve `--no-uninstall`, development identity inspection and protected-package boundaries. |
 | Concurrent Flutter commands corrupt generated plugin registration | Serialize builds/tests in each checkout. |
 | Full suite repeated for unrelated content or identical exports | Scoped checks and input-bound evidence reuse; require a reason for each repeat. |
-| Per-file native builds consume time | Keep the new timing markers. A measured baseline found 25 assemblies totaling 456.6 seconds. Evaluate a small combined-harness/cache experiment only after bounded execution is stable; preserve isolation and compare failure localization. |
+| Per-file native builds consume time | Keep the new timing markers. A measured baseline found 25 assemblies totaling 456.6 seconds. Tried on 2026-12-30: all files as one generated entry point, one process. It was faster (about 13 minutes for most of the 29 files on the iOS simulator, against 21 minutes for 19 separate files), but `capture_test`, `library_layout_test` and `library_test` failed there while they pass as separate files: state such as the screen orientation carries over. Rejected; run only the touched files, on both platforms at the same time. |
 
 ## Record once and measure
 
@@ -119,7 +119,7 @@ and reasons, idle polling turns, and attributable metered tokens if available.
 Separate parallel runner time from elapsed time and tokens from monetary cost.
 After three increments compare with baseline and retain only changes that reduce
 work without missing required evidence. Measure build/test duration before
-introducing shared caches or a combined integration harness; both remain deferred.
+introducing shared caches, which remain deferred. A combined harness was tried and rejected (table above).
 
 Privacy, secret handling, protected installations, serialized Flutter operations,
 source-export boundaries and explicit device/live-service/distribution authority

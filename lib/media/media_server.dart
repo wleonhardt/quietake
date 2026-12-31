@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../crypto/random_token.dart';
 import '../vault/vault.dart';
 
@@ -58,15 +60,52 @@ class MediaServer {
       servers,
       lanAddress ?? InternetAddress.loopbackIPv4,
     );
-    for (final server in servers) {
-      server.listen((request) {
-        final pending = ms._handle(request);
-        ms._requests.add(pending);
-        pending.whenComplete(() => ms._requests.remove(pending));
-      });
-    }
+    servers.forEach(ms._listen);
     return ms;
   }
+
+  void _listen(HttpServer server) => server.listen((request) {
+    final pending = _handle(request);
+    _requests.add(pending);
+    pending.whenComplete(() => _requests.remove(pending));
+  });
+
+  /// iOS may take the listening socket away while the app is suspended. Binds
+  /// again when the server no longer accepts connections, on the same port if
+  /// it is free, so URLs already handed out keep working.
+  Future<void> ensureListening() =>
+      _reviving ??= _revive().whenComplete(() => _reviving = null);
+  Future<void>? _reviving;
+
+  Future<void> _revive() async {
+    if (_closing != null) return;
+    final old = _servers.first;
+    final oldPort = _port;
+    try {
+      (await Socket.connect(address, oldPort)).destroy();
+      return;
+    } on SocketException {
+      // Nothing listens there any more.
+    }
+    await old.close(force: true);
+    HttpServer server;
+    try {
+      server = await HttpServer.bind(address, oldPort);
+    } on SocketException {
+      server = await HttpServer.bind(address, 0);
+    }
+    if (_closing != null) {
+      await server.close(force: true);
+      return;
+    }
+    _servers[0] = server;
+    _port = server.port;
+    _listen(server);
+  }
+
+  /// Closes the socket the way iOS does to a suspended app.
+  @visibleForTesting
+  Future<void> loseSocketForTesting() => _servers.first.close(force: true);
 
   /// Private Wi-Fi/Ethernet IPv4 address, excluding VPN/tunnel interfaces.
   static Future<InternetAddress?> lanAddress() async {
@@ -102,7 +141,9 @@ class MediaServer {
         (b[0] == 172 && b[1] >= 16 && b[1] <= 31);
   }
 
-  int get port => _servers.first.port;
+  /// Kept apart from the socket: a lost one no longer knows its port.
+  late int _port = _servers.first.port;
+  int get port => _port;
 
   /// False when another process already held loopback on [port].
   bool get servesLoopback => _servers.any((s) => s.address.isLoopback);

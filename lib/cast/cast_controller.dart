@@ -85,8 +85,8 @@ class CastController extends ChangeNotifier {
       if (item != null) await show(item);
     } catch (e) {
       if (generation == _generation) {
-        _error = e.toString();
         await stop();
+        _error = e.toString();
       }
     } finally {
       _connecting = false;
@@ -126,6 +126,7 @@ class CastController extends ChangeNotifier {
     _server = null;
     _device = null;
     _lastUrl = null;
+    _error = null;
     _changed();
     try {
       await server?.close();

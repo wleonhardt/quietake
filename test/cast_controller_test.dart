@@ -145,6 +145,8 @@ void main() {
       await controller.start(const CastDevice('tv', 'TV'), photo);
       expect(controller.isCasting, isTrue);
       expect(controller.error, contains('TimeoutException'));
+      await controller.stop();
+      expect(controller.error, isNull, reason: 'Casting is over');
     } finally {
       await controller.stop();
       controller.dispose();

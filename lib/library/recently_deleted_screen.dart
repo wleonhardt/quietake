@@ -99,14 +99,16 @@ class _RecentlyDeletedScreenState extends State<RecentlyDeletedScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    try {
-      for (final name in names) {
+    var failed = false;
+    for (final name in names) {
+      try {
         await widget.session.sync.delete(_file(name));
         widget.session.previews.evict(name);
+      } catch (_) {
+        failed = true;
       }
-    } catch (_) {
-      _say((l10n) => l10n.recentlyDeletedDeleteFailed);
     }
+    if (failed) _say((l10n) => l10n.recentlyDeletedDeleteFailed);
     _reload();
   }
 

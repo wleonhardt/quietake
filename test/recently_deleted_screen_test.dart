@@ -46,10 +46,10 @@ void main() {
       final live = await File('${dir.path}/input').writeAsBytes([1, 2, 3]);
       await vault.ingestAs(live, '2026-11-05T10-00-00.000Z.jpg');
       await vault.catalog.load();
-      for (final name in names) {
+      for (final (i, name) in names.indexed) {
         final source = await File('${dir.path}/input').writeAsBytes([1, 2, 3]);
         final file = await vault.ingestAs(source, name);
-        await vault.trash(file, at: DateTime.utc(2026, 12, 1));
+        await vault.trash(file, at: DateTime.utc(2026, 12, 1, 0, i));
       }
     });
     addTearDown(() async {
@@ -221,5 +221,32 @@ void main() {
     await tester.runAsync(() async {
       expect(await session.vault.deletedNames(), isEmpty);
     });
+  });
+
+  testWidgets('Delete all now goes on after a capture that fails', (
+    tester,
+  ) async {
+    await open(tester, [base, other]);
+    const newest = '$other.shtr';
+    await tester.runAsync(() async {
+      // The newest is deleted first. A non-empty directory in place of its
+      // container makes that delete fail.
+      final path = '${dir.path}/$newest';
+      await File(path).delete();
+      await Directory('$path/blocked').create(recursive: true);
+    });
+    await until(
+      tester,
+      () => find.byKey(Keys.recentlyDeletedAll).evaluate().isNotEmpty,
+    );
+    // Outside the test clock, so the sync a delete starts can finish before
+    // the session closes.
+    await tester.runAsync(
+      () => tester.tap(find.byKey(Keys.recentlyDeletedAll)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Keys.recentlyDeletedAllConfirm));
+    await until(tester, () => find.byType(SnackBar).evaluate().isNotEmpty);
+    expect(File('${dir.path}/$a').existsSync(), isFalse);
   });
 }
