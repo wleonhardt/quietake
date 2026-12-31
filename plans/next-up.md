@@ -10,6 +10,13 @@ same time.
 
 ## Queue
 
+- Open: `capture_test` stopped once in CI on Android and the cause is unknown (`main` run
+  52896579413, 2026-12-31). The photo was saved, then the app process was gone ten seconds later,
+  before the video part finished: "did not complete", exit 79. The host showed no sign of running out
+  of memory. The same file passed in every later run, but a real crash of the app is not ruled out.
+  `tool/e2e.sh android` now prints the crash log and the exit reasons after a failed file, so a
+  repeat should show the cause. Checks: the tooling test failed first, `tool/check.sh` passed, and a
+  temporary test that aborted the app on the emulator ended with exit 79 and its crash in the output.
 - Share and recovery increment of 2026-12-31, branch `claude/dev-loop-16`, on top of
   `claude/dev-loop-15`. Fixed, each with a test that failed first: one video over 512 MiB was packed
   into an encrypted share that no reader opens; `quietake-recover` exited with 0 for a folder without
