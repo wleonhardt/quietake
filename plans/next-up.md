@@ -10,6 +10,15 @@ same time.
 
 ## Queue
 
+- Lock and feedback increment of 2026-12-30, branch `claude/dev-loop-9`, on top of
+  `claude/dev-loop-8` (pull request 56). Fixed, each with a test that failed first: the idle lock
+  did not count while the app was visible without focus (split screen, open notification shade);
+  the lock screen kept a typed passcode, possibly shown in clear, after the app went to the
+  background; a TV that refused a cast from the Library gave no message; choosing files after a
+  folder import still showed the folder's result and progress.
+  Checks: `tool/check.sh` passed with 965 host tests. The lock, privacy, cast, capture, import and
+  startup device files passed on the Android emulator and the iOS simulator. The other 23 device
+  files were not run on this branch, and no physical phone was used.
 - Playback and deletion increment of 2026-12-30, branch `claude/dev-loop-8`, on top of
   `claude/dev-loop-7` (pull request 55). Fixed, each with a test: a finished video started over when
   the app came back; a video resumed from the overlay stayed paused after that; "Delete all now"
