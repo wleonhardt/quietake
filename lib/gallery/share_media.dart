@@ -93,6 +93,12 @@ Future<void> shareMediaCopies(
         'Share up to 256 MiB at once, or share a video individually.',
       );
     }
+    // Every reader of a bundle refuses more than this.
+    if (passphrase != null && expectedBytes > ShareBundle.defaultMaxTotal) {
+      throw const SharePreparationException(
+        'An encrypted share holds up to 512 MiB. This video is larger.',
+      );
+    }
     await clearShareFiles();
     final root = await getTemporaryDirectory();
     final directory = await Directory('${root.path}/quietake-share').create();

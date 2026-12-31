@@ -94,7 +94,7 @@ that files keep the names they have on the server.
 
 Exit codes: 0 when every file was recovered or checked, 1 when at least one file failed (the others
 are still written), 2 for a usage error or a failure before any file was read (wrong options,
-unreachable server, wrong key or passcode). A file that already exists in `-out` is replaced only
+unreachable server, wrong key or passcode, a folder without any Quietake file). A file that already exists in `-out` is replaced only
 by a fully verified recovery of the same name; a failed file leaves it untouched.
 
 `go test ./...` checks the implementation against the frozen public synthetic fixtures in
