@@ -33,6 +33,8 @@ camera without zoom ignores the pinch"). Not tried on a phone.
 
 Flash, built 2026-11-17: the button is in the top row next to Cast. The app now sets the mode
 itself when a camera opens, because the plugin's own start value differs by platform; a recording
-camera is always set to off. Tests in the same file ("the flash starts off and cycles automatic,
+camera is always set to off. Since 2026-12-30 a lens switch opens a new controller too: reusing the
+old one left the new camera with the plugin's flash mode (automatic on iOS) and the screen with the
+old zoom. Tests in the same file ("the flash starts off and cycles automatic,
 on, off", "a camera without a flash says so and stays off"). There is no torch for video. Not
 tried on a phone.

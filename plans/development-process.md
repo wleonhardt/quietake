@@ -33,6 +33,18 @@ Freeze version, dependencies and approved content before signed preparation.
 Build once per candidate, retain its hashes/symbols and promote the same artifact.
 Changed executable inputs need a new candidate. Never replace earlier archives.
 
+## Keep the host loop short
+
+- While developing, run `tool/check.sh test/<file>_test.dart ...`; before a commit
+  series ends, run `tool/check.sh` once without arguments. On 2026-12-30 the full
+  command took 77 s on a 10-core Mac; `flutter test` alone went from 115 s to 59 s.
+- `test/flutter_test_config.dart` gives host tests keyfiles with the smallest
+  Argon2id cost. The switch sits inside an `assert`, so release builds ignore it.
+  Device tests, the NAS envelope and `check_interop.dart` keep the real cost.
+- Use the test clock (`testWidgets` and `pump`) for deadlines instead of waiting.
+- Android and iOS device runs can go at the same time from two checkouts, for
+  example a `git worktree`; within one checkout Flutter commands stay serial.
+
 ## Diagnose and wait responsibly
 
 - Inspect a failed step once and make one discriminating experiment. Assertion

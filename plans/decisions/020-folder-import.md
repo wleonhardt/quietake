@@ -14,8 +14,10 @@ bounded chunk at a time, and can be run again to finish what was interrupted.
 - `FolderImport` lists the folder, drops unsupported names, refuses more than 10,000
   files, and processes the rest in chunks of 20 through the existing
   `MediaImporter`, so validation, size limits, duplicate detection and
-  encryption are unchanged. Staging is emptied after every chunk, so at most 20
-  plaintext copies exist at once, only in private app storage.
+  encryption are unchanged. Changed 2026-12-30: files are copied and imported one
+  at a time, so one plaintext copy exists at once and the 512 MiB limit holds for
+  each file. Before, twenty files shared that limit and larger videos failed. The
+  ledger is still saved and progress reported every 20 files.
 - A shared digest cache lets later chunks reuse the vault scan done for earlier
   ones instead of repeating it per chunk.
 - Resume uses an encrypted ledger of source entry IDs already imported or skipped

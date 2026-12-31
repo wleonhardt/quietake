@@ -7,7 +7,8 @@ this file, then accepted records in plans/decisions/.
 
 - Follow [scoped validation and work budgets](plans/development-process.md).
   App changes require `dart format .` to change nothing, clean `flutter analyze`
-  and passing `flutter test`.
+  and passing `flutter test`. `tool/check.sh` runs these and the recovery,
+  interoperability and tooling checks together; name test files to run only those.
   Unrelated prose/website/tooling changes require their applicable checks.
   Reuse unchanged scoped evidence with its original source identity.
 - Serialize Flutter commands within a checkout.

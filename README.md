@@ -76,7 +76,8 @@ Those commands need no phone or emulator: install [Flutter](https://docs.flutter
 and [Go](https://go.dev/dl/) at the pinned versions and they run on the host. The host suite takes
 about two minutes. Changes to app screens or vault code also need the device tests below.
 
-Run Flutter commands sequentially in each checkout. Synthetic device tests use
+`tool/check.sh` runs every host check in one command (set `FLUTTER_HOME` when the
+`flutter` on your path is another version). Run Flutter commands sequentially in each checkout. Synthetic device tests use
 `tool/e2e.sh android` and `tool/e2e.sh ios`. For focused diagnosis, use
 `tool/e2e.sh android integration_test/lock_test.dart`; each file has a five-minute
 host deadline plus a two-minute default per-case deadline. Read [AGENTS.md](AGENTS.md) before
