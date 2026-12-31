@@ -59,6 +59,19 @@ void main() {
     expect(await vault.deletedNames(), isEmpty);
   });
 
+  test('a trash marker with broken bytes does not hide the library', () async {
+    final keep = await capture('keep.jpg');
+    final gone = await capture('gone.jpg');
+    await vault.trash(gone);
+    await File('${vault.dir.path}/.trash/gone.jpg.at')
+        .writeAsBytes([0xff, 0xfe, 0x00]);
+
+    expect((await vault.list()).map((f) => f.path), [keep.path]);
+    // It counts as just trashed, so it cannot expire early.
+    expect(await vault.purgeTrash(), 0);
+    expect(await gone.exists(), isTrue);
+  });
+
   test(
     'the same capture deleted several times at once is not an error',
     () async {

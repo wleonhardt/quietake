@@ -607,6 +607,10 @@ class MasterKeyStore {
         flush: true,
       );
       await tmp.rename(target.path);
+      // Whoever sets a passcode held the vault key, so earlier wrong guesses
+      // must not lock out the new one.
+      _failures = 0;
+      _lockedUntil = null;
     } finally {
       kek.dispose();
     }
