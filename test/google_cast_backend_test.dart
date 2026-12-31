@@ -178,12 +178,29 @@ void main() {
     }
   });
 
-  test('an accepted request without a connection has a deadline', () async {
-    final backend = await discovered();
-    final failure = expectLater(
-      backend.connect((await backend.devices.first).single),
-      throwsA(isA<TimeoutException>()),
+  // testWidgets for its clock: the real 30 seconds pass at once.
+  testWidgets('an accepted request without a connection has a deadline', (
+    tester,
+  ) async {
+    final (backend, selected) = (await tester.runAsync(() async {
+      final backend = await discovered();
+      return (backend, (await backend.devices.first).single);
+    }))!;
+    Object? failure;
+    unawaited(
+      backend
+          .connect(selected)
+          .then((_) {}, onError: (Object e) => failure = e),
     );
-    await failure;
-  }, timeout: const Timeout(Duration(seconds: 40)));
+    // The platform accepts first; only then does the wait for a session start.
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 29));
+    expect(failure, isNull);
+    await tester.pump(const Duration(seconds: 2));
+    // The session listener is cancelled in real time before the error arrives.
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    expect(failure, isA<TimeoutException>());
+  });
 }

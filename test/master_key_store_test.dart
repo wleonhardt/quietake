@@ -936,7 +936,10 @@ void main() {
   });
 
   test('keyfile records the KDF parameters', () async {
-    await store.createWithPasscode('pw');
+    MasterKeyStore.cheapKeyfilesForTests = false;
+    addTearDown(() => MasterKeyStore.cheapKeyfilesForTests = true);
+    (await store.createWithPasscode('pw')).dispose();
+    (await store.unlockWithPasscode('pw')).dispose();
     final j = await store.keyfile.readAsString();
     expect(j, contains('"kdf":"argon2id13"'));
     expect(j, contains('"ops":${sodium.crypto.pwhash.opsLimitModerate}'));
