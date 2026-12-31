@@ -10,6 +10,14 @@ same time.
 
 ## Queue
 
+- Vault increment of 2026-12-31, branch `claude/dev-loop-14`, on top of `claude/dev-loop-13`.
+  Fixed, each with a test that failed first: the wrong passcode lock of up to 15 minutes outlived a
+  reset with the recovery key, so the new passcode was refused; one trash marker with invalid bytes
+  made listing the whole library fail. Checks: `tool/check.sh` passed with 980 host tests. The lock,
+  recovery identity and recently deleted device files passed on the Android emulator and the iOS
+  simulator. The other 26 device files were not run on this branch, and no physical phone was used.
+  The media server, session, container and pending crypto, metadata removal and redaction were read
+  and nothing was changed.
 - Viewer increment of 2026-12-31, branch `claude/dev-loop-13`, on top of `claude/dev-loop-12`.
   Fixed, each with a test that failed first: a slideshow kept the screen awake after a lock, so the
   lock screen never slept (decision 017 is corrected); capture details could not scroll, so many
