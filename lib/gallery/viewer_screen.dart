@@ -70,6 +70,13 @@ class _ViewerScreenState extends State<ViewerScreen> {
     if (widget.session.cast.isCasting) widget.session.cast.show(_current);
   }
 
+  /// The viewer stays alive behind the lock screen, which must be able to sleep.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!TickerMode.valuesOf(context).enabled) _stopSlideshow();
+  }
+
   /// Moves to the next photo on a timer. It stops at a video or the last
   /// capture, and it never counts as activity, so the idle lock still applies.
   void _toggleSlideshow() {
@@ -155,6 +162,7 @@ class _ViewerScreenState extends State<ViewerScreen> {
       context: context,
       builder: (context) => AlertDialog(
         key: Keys.viewerInfoDialog,
+        scrollable: true, // One button per tag can outgrow the screen.
         title: Text(context.l10n.viewerDetails),
         content: FutureBuilder<int>(
           future: item.file.length(),

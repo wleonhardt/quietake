@@ -25,6 +25,8 @@ void main() {
   late Session session;
   late List<VaultItem> items;
   final backend = FakeCastBackend();
+  // Off behind the lock screen, as in the app.
+  final unlocked = ValueNotifier(true);
 
   Future<void> until(WidgetTester tester, bool Function() done) async {
     for (var i = 0; i < 150 && !done(); i++) {
@@ -85,7 +87,10 @@ void main() {
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+          child: ValueListenableBuilder(
+            valueListenable: unlocked,
+            builder: (_, on, _) => TickerMode(enabled: on, child: child!),
+          ),
         ),
         home: Builder(
           builder: (context) => TextButton(
@@ -427,5 +432,49 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(find.text('1 / 2'), findsOneWidget);
     expect(find.byTooltip('Start slideshow'), findsOneWidget);
+  });
+
+  testWidgets('a lock ends the slideshow, so the lock screen can sleep', (
+    tester,
+  ) async {
+    final calls = <Object?>[];
+    const channel = MethodChannel('quietake/screen');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'keepAwake') calls.add(call.arguments);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    addTearDown(() => unlocked.value = true);
+    await open(tester);
+    await tester.tap(find.byKey(Keys.viewerSlideshow));
+    await tester.pump();
+    expect(calls, [true]);
+    unlocked.value = false;
+    await tester.pump();
+    expect(calls, [true, false]);
+    unlocked.value = true;
+    await tester.pump();
+    expect(find.byTooltip('Start slideshow'), findsOneWidget);
+  });
+
+  testWidgets('Details scrolls when a capture has many tags', (tester) async {
+    await open(tester, size: const Size(360, 640));
+    late String last;
+    await tester.runAsync(() async {
+      final catalog = session.vault.catalog;
+      final tags = <String>{};
+      for (var i = 0; i < 15; i++) {
+        tags.add(last = await catalog.createAlbum('Tag ${i + 10}'));
+      }
+      await catalog.organize({items[0].name}, tagIds: tags);
+    });
+    await tester.tap(find.byKey(Keys.viewerInfo));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.byKey(Keys.viewerCover(last)));
+    await tester.pump();
+    expect(find.byKey(Keys.viewerCover(last)).hitTestable(), findsOneWidget);
   });
 }
