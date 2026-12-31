@@ -152,6 +152,7 @@ final class FolderImportPicker: NSObject, UIDocumentPickerDelegate {
   /// Also read folders inside the chosen one (decision 032); off unless the person asked.
   private var subfolders = false
   private static let maxDepth = 6
+  private static let supported = ["jpg", "jpeg", "png", "mp4"]
 
   private func pick(_ result: @escaping FlutterResult, subfolders withSubfolders: Bool) {
     guard pending == nil else { result(FlutterError(code: "busy", message: "Folder import already open", details: nil)); return }
@@ -192,7 +193,7 @@ final class FolderImportPicker: NSObject, UIDocumentPickerDelegate {
     }
   }
 
-  /// Files directly in the folder, or also in folders inside it up to `maxDepth` levels down.
+  /// Files of a supported type directly in the folder, or also in folders inside it up to `maxDepth` levels down.
   /// The entry ID is the path below the chosen folder. Symbolic links and hidden files are skipped.
   private static func list(_ root: URL, subfolders: Bool) -> [[String: String]]? {
     let manager = FileManager.default
@@ -211,6 +212,8 @@ final class FolderImportPicker: NSObject, UIDocumentPickerDelegate {
           if subfolders && depth < maxDepth { _ = visit(child, relative + "/", depth + 1) }
           continue
         }
+        // Other types must not use up the limit on the list.
+        guard supported.contains(child.pathExtension.lowercased()) else { continue }
         entries.append(["id": relative, "name": child.lastPathComponent])
         if entries.count > 10001 { return true }
       }
@@ -227,7 +230,7 @@ final class FolderImportPicker: NSObject, UIDocumentPickerDelegate {
     DispatchQueue.global(qos: .userInitiated).async {
       let source = folder.appendingPathComponent(id)
       let suffix = source.pathExtension.lowercased()
-      guard ["jpg", "jpeg", "png", "mp4"].contains(suffix) else {
+      guard FolderImportPicker.supported.contains(suffix) else {
         DispatchQueue.main.async { result(FlutterError(code: "copy", message: "Could not copy this file", details: nil)) }
         return
       }

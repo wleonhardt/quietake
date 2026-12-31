@@ -210,6 +210,7 @@ class PickedFolder implements FolderSource {
   Future<File> copyTo(FolderEntry entry, Directory directory) async {
     final path = await folderChannel.invokeMethod<String>('copy', {
       'id': entry.id,
+      'name': entry.name,
       'directory': directory.path,
     });
     return File(path!);
