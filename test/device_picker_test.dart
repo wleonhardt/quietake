@@ -112,4 +112,19 @@ void main() {
     );
     await tester.runAsync(cast.stop);
   });
+
+  testWidgets('a TV that refuses the connection is reported', (tester) async {
+    if (await tester.runAsync(MediaServer.lanAddress) == null) return;
+    final (_, cast) = await open(tester, FakeCastBackend()..failConnect = true);
+    await tester.runAsync(() => tester.tap(find.byKey(Keys.castDevice(0))));
+    for (var i = 0; i < 100 && cast.error == null; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+    }
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(cast.isCasting, isFalse);
+    expect(find.text('Could not cast. Try again.'), findsOneWidget);
+  });
 }

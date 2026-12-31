@@ -517,4 +517,37 @@ void main() {
     }
     expect(find.byKey(Keys.importProgress), findsNothing);
   });
+
+  testWidgets('choosing files drops the result of an earlier folder', (
+    tester,
+  ) async {
+    pickFolder = () async => {
+      'identity': 'folder',
+      'entries': [
+        {'id': 'a', 'name': 'a.jpg'},
+      ],
+    };
+    await open(tester);
+    await chooseFolder(tester);
+    expect(find.byKey(Keys.importFolderSummary), findsOneWidget);
+    final gate = Completer<Object?>();
+    pick = () => gate.future;
+    await tester.tap(find.byKey(Keys.importChoose));
+    await tester.pump();
+    expect(find.byKey(Keys.importFolderSummary), findsNothing);
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byKey(Keys.importProgress))
+          .value,
+      isNull,
+      reason: 'The new number of files is not known yet',
+    );
+    gate.complete(<Object?>[]);
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+  });
 }
