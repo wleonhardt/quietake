@@ -10,6 +10,15 @@ same time.
 
 ## Queue
 
+- Folder import increment of 2026-12-31, branch `claude/dev-loop-15`, on top of
+  `claude/dev-loop-14`. Fixed, each with a check that failed first: photos in a folder with more than
+  10,000 files of other types were skipped without a message, on both platforms; on Android every
+  copy failed when the file provider uses document IDs without a file name. Checks:
+  `tool/check.sh` passed with 980 host tests, the Android unit tests passed, and the import device
+  file passed on the Android emulator and the iOS simulator. The iOS list was checked once by
+  compiling the real function and running it on a folder of 10,100 other files; the repository has
+  no automated test for it. No real folder picker and no physical phone was used, and the other 28
+  device files were not run on this branch. The other native code was read and nothing was changed.
 - Vault increment of 2026-12-31, branch `claude/dev-loop-14`, on top of `claude/dev-loop-13`.
   Fixed, each with a test that failed first: the wrong passcode lock of up to 15 minutes outlived a
   reset with the recovery key, so the new passcode was refused; one trash marker with invalid bytes
