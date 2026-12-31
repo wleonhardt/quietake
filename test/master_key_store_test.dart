@@ -600,6 +600,17 @@ void main() {
       (await timed.unlockWithPasscode('correct horse')).dispose();
     });
 
+    test('a reset with the recovery key ends the lock', () async {
+      final key = await timed.unlockWithPasscode('correct horse');
+      final recovery = timed.exportRecovery(key);
+      key.dispose();
+      for (var i = 0; i < 5; i++) {
+        await wrong();
+      }
+      (await timed.restoreFromRecovery(recovery, 'new passcode')).dispose();
+      (await timed.unlockWithPasscode('new passcode')).dispose();
+    });
+
     test('the delay stops growing at fifteen minutes', () async {
       for (var i = 0; i < 5; i++) {
         await wrong();

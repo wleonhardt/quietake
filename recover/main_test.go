@@ -282,6 +282,25 @@ func TestRecoveryQuotesRemoteTerminalControls(t *testing.T) {
 	}
 }
 
+// A mistyped folder must not look like a backup that passed its check.
+func TestRecoveryFailsWhenThereIsNothingToRecover(t *testing.T) {
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	key := base64.StdEncoding.EncodeToString(make([]byte, 32))
+	command := exec.Command(executable, "-test.run=^TestRecoveryMainProcess$", "--", "-key", key, "-dir", dir, "-check")
+	command.Env = append(os.Environ(), "QUIETAKE_TEST_MAIN=1")
+	output, _ := command.CombinedOutput()
+	if code := command.ProcessState.ExitCode(); code != 2 || !bytes.Contains(output, []byte("no Quietake files")) {
+		t.Fatalf("exit %d: %s", code, output)
+	}
+}
+
 type unopenedRecoverySource struct{ opened bool }
 
 func (s *unopenedRecoverySource) list() ([]string, error) { return nil, nil }

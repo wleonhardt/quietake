@@ -30,10 +30,19 @@ Future<void> _connectCastDevice(
     );
     if (device != null && context.mounted) {
       await cast.start(device, item);
-      if (item == null && cast.isCasting && context.mounted) {
-        // From the Library nothing is showing yet; say what happens next.
+      if (item == null &&
+          (cast.isCasting || cast.error != null) &&
+          context.mounted) {
+        // The Library shows no cast state; say what happens next, or that it
+        // did not work.
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(context.l10n.castConnected(device.name))),
+          SnackBar(
+            content: Text(
+              cast.isCasting
+                  ? context.l10n.castConnected(device.name)
+                  : context.l10n.camCastFailed,
+            ),
+          ),
         );
       }
     }

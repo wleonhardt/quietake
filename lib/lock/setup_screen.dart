@@ -56,9 +56,15 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
   }
 
+  /// Nothing locks this screen, so typed secrets must not wait on it.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) ++_attempt;
+    if (state != AppLifecycleState.paused) return;
+    ++_attempt;
+    _pass.clear();
+    _confirm.clear();
+    _recovery.clear();
+    setState(() => _showPasscode = false);
   }
 
   @override
@@ -86,6 +92,9 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
       return;
     }
     final attempt = ++_attempt;
+    // Read before any await: a pause clears the fields, and people leave the
+    // app to save the recovery key.
+    final passcode = _pass.text;
     setState(() {
       _busy = true;
       _error = null;
@@ -94,7 +103,7 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
       if (_restoring) {
         final key = await widget.store.restoreFromRecovery(
           _recovery.text,
-          _pass.text,
+          passcode,
           acceptsKey: widget.acceptsRecoveryKey,
           confirmFingerprint: _confirmFingerprint,
         );
@@ -144,7 +153,7 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
         // A new vault has no backup server. Details saved by an earlier
         // install can outlive an iOS reinstall (decision 033).
         await SyncSettings.clear();
-        await widget.store.commitPasscode(key, _pass.text);
+        await widget.store.commitPasscode(key, passcode);
       } catch (_) {
         key.dispose();
         rethrow;

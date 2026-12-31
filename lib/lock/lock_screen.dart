@@ -147,7 +147,11 @@ class _LockScreenState extends State<LockScreen> with WidgetsBindingObserver {
       _resumePrompt = widget.autoPrompt || _prompting;
       _attempt++;
       if (_prompting) widget.auth.cancel();
-      setState(() => _prompting = false);
+      _pass.clear();
+      setState(() {
+        _prompting = false;
+        _showPasscode = false;
+      });
     } else if (state == AppLifecycleState.resumed &&
         _resumePrompt &&
         _biometric) {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -280,8 +281,9 @@ class Vault {
       if (entry is! File || !entry.path.endsWith('.at')) continue;
       final base = entry.uri.pathSegments.last;
       try {
+        // Not readAsString: it reports broken bytes as a file system error.
         result['${base.substring(0, base.length - 3)}.shtr'] = DateTime.parse(
-          await entry.readAsString(),
+          utf8.decode(await entry.readAsBytes()),
         );
       } on FormatException {
         // An unreadable marker counts as just trashed so it cannot expire early.

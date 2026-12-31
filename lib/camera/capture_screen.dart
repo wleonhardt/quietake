@@ -122,10 +122,13 @@ class _CaptureScreenState extends State<CaptureScreen>
     widget.session.cast.addListener(_onCast);
     widget.session.vault.catalog.addListener(_onCatalog);
     if (widget.active) _noticeLockedCaptures();
-    BurstSetting.load().then((size) {
-      if (mounted) setState(() => _burstSize = size);
-    });
+    _loadBurstSize();
     _init();
+  }
+
+  Future<void> _loadBurstSize() async {
+    final size = await BurstSetting.load();
+    if (mounted) setState(() => _burstSize = size);
   }
 
   /// After every unlock: what became of the lock screen captures.
@@ -167,6 +170,7 @@ class _CaptureScreenState extends State<CaptureScreen>
         !widget.active) {
       return;
     }
+    _stopCountdown(); // The photo would be taken unseen, or not at all.
     setState(() => _choosingAlbum = true);
     final epoch = _cameraEpoch;
     try {
@@ -604,6 +608,7 @@ class _CaptureScreenState extends State<CaptureScreen>
 
   Future<void> _openGallery() async {
     if (_galleryRequested || _choosingAlbum) return;
+    _stopCountdown(); // The photo would be taken unseen.
     setState(() => _galleryRequested = true);
     final epoch = _cameraEpoch;
     try {
@@ -622,6 +627,7 @@ class _CaptureScreenState extends State<CaptureScreen>
           builder: (_) => GalleryScreen(session: widget.session),
         ),
       );
+      unawaited(_loadBurstSize()); // Settings opens from the Library.
     } finally {
       _galleryRequested = false;
       if (mounted) setState(() {});
@@ -676,14 +682,21 @@ class _CaptureScreenState extends State<CaptureScreen>
       final c = _controller;
       if (c == null) return;
       var saved = 0;
+      var tagged = true;
       for (var i = 0; i < _burstSize; i++) {
         if (!mounted || !_foreground || !widget.active) break;
         final shot = await c.takePicture();
         _confirm();
-        await _ingest(File(shot.path), 'jpg', tagIds);
+        tagged = await _ingest(File(shot.path), 'jpg', tagIds) && tagged;
         saved++;
       }
-      if (mounted && saved > 1) _showPassing(_l10n.camSavedPhotos(saved));
+      if (!mounted || saved < 2) return;
+      final summary = _l10n.camSavedPhotos(saved);
+      if (tagged) {
+        _showPassing(summary);
+      } else {
+        setState(() => _status = '$summary. ${_l10n.camTagsNotApplied}');
+      }
     });
   }
 
@@ -837,7 +850,8 @@ class _CaptureScreenState extends State<CaptureScreen>
     setState(() {});
   }
 
-  Future<void> _ingest(File plain, String ext, Set<String> tagIds) async {
+  /// Whether the chosen tags were applied to the saved capture.
+  Future<bool> _ingest(File plain, String ext, Set<String> tagIds) async {
     if (mounted) setState(() => _status = _l10n.camSaving);
     final saved = ext == 'mp4'
         ? await ingestVideo(widget.session.vault, plain, tagIds: tagIds)
@@ -847,7 +861,7 @@ class _CaptureScreenState extends State<CaptureScreen>
     if (saved.castReady && widget.session.cast.isCasting) {
       await widget.session.cast.show(VaultItem(saved.container));
     }
-    if (!mounted) return;
+    if (!mounted) return saved.albumApplied;
     final notes = [
       if (!saved.albumApplied) _l10n.camTagsNotApplied,
       if (!saved.castReady) _l10n.camNotCastReady,
@@ -857,6 +871,7 @@ class _CaptureScreenState extends State<CaptureScreen>
     } else {
       setState(() => _status = [_l10n.camSaved, ...notes].join('. '));
     }
+    return saved.albumApplied;
   }
 
   @override

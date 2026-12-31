@@ -259,4 +259,36 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('a typed passcode is cleared and hidden when the app pauses', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LockScreen(
+          store: _WrongPasscodeStore(sodium),
+          auth: FakeAuthenticator(isAvailable: false),
+          autoPrompt: false,
+          onUnlocked: (_) => fail('unlock must not succeed'),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.enterText(find.byKey(Keys.lockPasscode), 'half typed');
+    await tester.tap(find.byKey(Keys.lockShowPasscode));
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump();
+    final field = tester.widget<TextField>(find.byKey(Keys.lockPasscode));
+    expect(field.controller!.text, isEmpty);
+    expect(field.obscureText, isTrue);
+  });
 }

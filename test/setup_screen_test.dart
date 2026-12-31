@@ -546,6 +546,76 @@ void main() {
     },
   );
 
+  void leaveAndReturn(WidgetTester tester) {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+  }
+
+  testWidgets('a typed recovery key and passcode do not outlive a pause', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SetupScreen(
+          store: MasterKeyStore(sodium, dir),
+          restoringOnly: true,
+          onUnlocked: (_) => fail('unlocked'),
+        ),
+      ),
+    );
+    const fields = [
+      Keys.setupRecoveryKey,
+      Keys.setupPasscode,
+      Keys.setupConfirm,
+    ];
+    for (final field in fields) {
+      await tester.enterText(find.byKey(field), 'typed-secret');
+    }
+    await tester.ensureVisible(find.byKey(Keys.setupShowPasscode));
+    await tester.tap(find.byKey(Keys.setupShowPasscode));
+    await tester.pump();
+    leaveAndReturn(tester);
+    await tester.pump();
+    for (final field in fields) {
+      final shown = tester.widget<TextField>(find.byKey(field));
+      expect(shown.controller!.text, isEmpty);
+      expect(shown.obscureText, isTrue);
+    }
+  });
+
+  testWidgets('leaving to save the recovery key keeps the chosen passcode', (
+    tester,
+  ) async {
+    final store = MasterKeyStore(sodium, dir);
+    SecureKey? unlocked;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SetupScreen(store: store, onUnlocked: (k) => unlocked = k),
+      ),
+    );
+    await submit(tester);
+    leaveAndReturn(tester);
+    await tester.pump();
+    await saveRecoveryKey(tester);
+    await tester.runAsync(() async {
+      for (var i = 0; i < 100 && unlocked == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await tester.pump();
+      }
+      expect(unlocked, isNotNull);
+      unlocked!.dispose();
+      (await store.unlockWithPasscode('test-passcode')).dispose();
+    });
+  });
+
   testWidgets('a restore that finishes after the app was paused is discarded', (
     tester,
   ) async {

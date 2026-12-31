@@ -88,6 +88,8 @@ class _ImportScreenState extends State<ImportScreen> {
       _cancelled = false;
       _error = null;
       _results.clear();
+      _folderSummary = null;
+      _total = 0;
     });
     try {
       final raw =

@@ -324,6 +324,37 @@ void main() {
   );
 
   test(
+    'a video no reader would open is not put in an encrypted bundle',
+    () async {
+      final large = await item.file.copy('${vault.dir.path}/large.mp4.shtr');
+      const plainBytes = ShareBundle.defaultMaxTotal + 1;
+      final handle = await large.open(mode: FileMode.append);
+      await handle.truncate(
+        vault.crypto.headerLength +
+            plainBytes +
+            (plainBytes ~/ VaultCrypto.defaultChunkSize + 1) * 17,
+      );
+      await handle.close();
+      await expectLater(
+        shareMediaCopies(
+          vault,
+          [VaultItem(large)],
+          origin: origin,
+          passphrase: 'correct horse battery staple',
+          isActive: () => true,
+        ),
+        throwsA(
+          isA<SharePreparationException>().having(
+            (e) => e.message,
+            'limit',
+            contains('512 MiB'),
+          ),
+        ),
+      );
+    },
+  );
+
+  test(
     'damaged last item prevents chooser and cleans already prepared files',
     () async {
       final broken = await item.file.copy('${vault.dir.path}/broken.mp4.shtr');

@@ -106,4 +106,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.byType(LockScreen), findsOneWidget);
   });
+
+  testWidgets('a visible app without focus still locks when idle', (
+    tester,
+  ) async {
+    await open(tester);
+    // Split screen with the other app in use, or an open notification shade.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump();
+    expect(find.byType(LockScreen), findsOneWidget);
+  });
 }

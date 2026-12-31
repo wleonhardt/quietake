@@ -95,7 +95,7 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "pick" -> folderImport.pick(result, call.argument<Boolean>("subfolders") == true)
-                    "copy" -> folderImport.copy(call.argument<String>("id")!!, call.argument<String>("directory")!!, result)
+                    "copy" -> folderImport.copy(call.argument<String>("id")!!, call.argument<String>("name")!!, call.argument<String>("directory")!!, result)
                     "cancel" -> { folderImport.cancel(); result.success(null) }
                     "release" -> folderImport.release(result)
                     else -> result.notImplemented()

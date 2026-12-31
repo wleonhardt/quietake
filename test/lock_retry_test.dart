@@ -277,6 +277,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
         expect(unlocked, 0);
         expect(find.byKey(Keys.recoveryKeyText).evaluate().length, 0);
+        // The pause cleared the typed passcode.
+        await tester.enterText(find.byKey(Keys.setupPasscode), 'test-passcode');
+        await tester.enterText(find.byKey(Keys.setupConfirm), 'test-passcode');
         await tester.tap(find.byKey(Keys.setupSubmit));
         await tester.pump();
         store.attempts.last.complete(key.copy());

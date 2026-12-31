@@ -118,6 +118,9 @@ func main() {
 		okN++
 		fmt.Printf("ok   %q\n", name)
 	}
+	if okN+badN == 0 {
+		fail(errors.New("no Quietake files found in this folder"))
+	}
 	fmt.Printf("%d ok, %d failed\n", okN, badN)
 	if badN > 0 {
 		os.Exit(1)

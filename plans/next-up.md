@@ -10,6 +10,72 @@ same time.
 
 ## Queue
 
+- Share and recovery increment of 2026-12-31, branch `claude/dev-loop-16`, on top of
+  `claude/dev-loop-15`. Fixed, each with a test that failed first: one video over 512 MiB was packed
+  into an encrypted share that no reader opens; `quietake-recover` exited with 0 for a folder without
+  any Quietake file, also with `-check`. Checks: `tool/check.sh` passed with 981 host tests and the
+  recovery tool tests. The sharing device file passed on the Android emulator and the iOS simulator.
+  The other 28 device files then passed on both as well, so all 29 passed on this branch, which holds
+  the increments of `claude/dev-loop-9` to `claude/dev-loop-16`. No physical phone was used. The new
+  share message is in English only, like the other share errors. The portable backup, restore
+  transaction and recovery words code was read and nothing was changed.
+- Folder import increment of 2026-12-31, branch `claude/dev-loop-15`, on top of
+  `claude/dev-loop-14`. Fixed, each with a check that failed first: photos in a folder with more than
+  10,000 files of other types were skipped without a message, on both platforms; on Android every
+  copy failed when the file provider uses document IDs without a file name. Checks:
+  `tool/check.sh` passed with 980 host tests, the Android unit tests passed, and the import device
+  file passed on the Android emulator and the iOS simulator. The iOS list was checked once by
+  compiling the real function and running it on a folder of 10,100 other files; the repository has
+  no automated test for it. No real folder picker and no physical phone was used, and the other 28
+  device files were not run on this branch. The other native code was read and nothing was changed.
+- Vault increment of 2026-12-31, branch `claude/dev-loop-14`, on top of `claude/dev-loop-13`.
+  Fixed, each with a test that failed first: the wrong passcode lock of up to 15 minutes outlived a
+  reset with the recovery key, so the new passcode was refused; one trash marker with invalid bytes
+  made listing the whole library fail. Checks: `tool/check.sh` passed with 980 host tests. The lock,
+  recovery identity and recently deleted device files passed on the Android emulator and the iOS
+  simulator. The other 26 device files were not run on this branch, and no physical phone was used.
+  The media server, session, container and pending crypto, metadata removal and redaction were read
+  and nothing was changed.
+- Viewer increment of 2026-12-31, branch `claude/dev-loop-13`, on top of `claude/dev-loop-12`.
+  Fixed, each with a test that failed first: a slideshow kept the screen awake after a lock, so the
+  lock screen never slept (decision 017 is corrected); capture details could not scroll, so many
+  tags overflowed the dialog. Checks: `tool/check.sh` passed with 978 host tests. The viewer,
+  viewer interaction and privacy device files passed on the Android emulator and the iOS simulator.
+  The other 26 device files were not run on this branch, and no physical phone was used, so the
+  screen going dark was not observed. The import code was read and nothing was changed.
+- Camera increment of 2026-12-31, branch `claude/dev-loop-12`, on top of `claude/dev-loop-11`.
+  Fixed, each with a test that failed first: a burst size changed in Settings did nothing until the
+  app was restarted; opening the Library or Tags during a self timer countdown took the photo unseen
+  or dropped it; the burst summary replaced the warning that tags were not applied. Checks:
+  `tool/check.sh` passed with 976 host tests. The capture, capture failure and camera lifecycle
+  device files passed on the Android emulator and the iOS simulator. The other 26 device files were
+  not run on this branch, and no physical phone was used. `plans/development-process.md` now
+  explains why a widget test can hang past its timeout.
+- Setup secrets increment of 2026-12-30, branch `claude/dev-loop-11`, on top of
+  `claude/dev-loop-10`. Fixed, with a test that failed first: the setup and forgotten passcode form
+  kept a typed recovery key and passcode after the app was left. A restore interrupted that way now
+  needs both typed again. Creating a vault still keeps the chosen passcode while the owner leaves the
+  app to save the recovery key, which has its own test. Checks: `tool/check.sh` passed with 972 host
+  tests. The lock, recovery identity, NAS recovery and startup device files passed on the Android
+  emulator and the iOS simulator. The other 25 device files were not run on this branch, and no
+  physical phone was used. The capture stores were reviewed and nothing was changed.
+- Stale screen increment of 2026-12-30, branch `claude/dev-loop-10`, on top of
+  `claude/dev-loop-9`. Fixed, each with a test that failed first: a capture restored through Tags or
+  Settings stayed missing from the Library; tag counts and the Storage summary kept old numbers
+  after Recently deleted closed; the keep deleted, burst size and video quality settings showed a
+  choice that could not be saved. Checks: `tool/check.sh` passed with 970 host tests. The recently
+  deleted, library, library layout, settings icon and appearance device files passed on the Android
+  emulator and the iOS simulator. The other 24 device files were not run on this branch, and no
+  physical phone was used.
+- Lock and feedback increment of 2026-12-30, branch `claude/dev-loop-9`, on top of
+  `claude/dev-loop-8` (pull request 56). Fixed, each with a test that failed first: the idle lock
+  did not count while the app was visible without focus (split screen, open notification shade);
+  the lock screen kept a typed passcode, possibly shown in clear, after the app went to the
+  background; a TV that refused a cast from the Library gave no message; choosing files after a
+  folder import still showed the folder's result and progress.
+  Checks: `tool/check.sh` passed with 965 host tests. The lock, privacy, cast, capture, import and
+  startup device files passed on the Android emulator and the iOS simulator. The other 23 device
+  files were not run on this branch, and no physical phone was used.
 - Playback and deletion increment of 2026-12-30, branch `claude/dev-loop-8`, on top of
   `claude/dev-loop-7` (pull request 55). Fixed, each with a test: a finished video started over when
   the app came back; a video resumed from the overlay stayed paused after that; "Delete all now"

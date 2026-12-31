@@ -234,4 +234,42 @@ void main() {
       expect(session.vault.catalog.covers, isEmpty);
     },
   );
+
+  testWidgets('a capture restored from Recently deleted is counted again', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      tags: ['Trip'],
+      captures: [
+        [0],
+      ],
+    );
+    final name = (await tester.runAsync(session.vault.list))!
+        .single
+        .uri
+        .pathSegments
+        .last;
+    Future<void> tap(Finder finder) async {
+      await until(tester, () => finder.evaluate().isNotEmpty);
+      await tester.runAsync(() => tester.tap(finder));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    Finder count(String text) => find.descendant(
+      of: find.byKey(Keys.tagBrowse(ids[0])),
+      matching: find.text(text),
+    );
+    expect(count('1 capture'), findsOneWidget);
+    await tester.runAsync(() => session.vault.trash(File('${dir.path}/$name')));
+    await tap(find.byKey(Keys.recentlyDeletedOpen));
+    await tap(find.byTooltip('Back'));
+    await until(tester, () => count('0 captures').evaluate().isNotEmpty);
+
+    await tap(find.byKey(Keys.recentlyDeletedOpen));
+    await tap(find.byKey(Keys.recentlyDeletedRestore(name)));
+    await tap(find.byTooltip('Back'));
+    await until(tester, () => count('1 capture').evaluate().isNotEmpty);
+  });
 }

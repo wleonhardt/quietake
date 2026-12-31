@@ -53,7 +53,7 @@ class FolderImport(private val activity: Activity) {
     }
 
     /**
-     * Direct children that are files; folders inside are walked only when the person
+     * Direct children that are files of a supported type; folders inside are walked only when the person
      * turned on subfolders, at most [MAX_DEPTH] levels down. Document IDs are unique
      * across the tree, so they stay the entry IDs.
      */
@@ -93,15 +93,13 @@ class FolderImport(private val activity: Activity) {
         return entries
     }
 
-    fun copy(id: String, directory: String, result: MethodChannel.Result) {
+    fun copy(id: String, name: String, directory: String, result: MethodChannel.Result) {
         val root = tree
         if (root == null || closed) { result.error("closed", "Choose the folder again", null); return }
         worker.execute {
             var file: File? = null
             try {
-                val name = id.substringAfterLast('/')
-                val extension = name.substringAfterLast('.', "").lowercase()
-                if (extension !in listOf("jpg", "jpeg", "png", "mp4")) throw IllegalArgumentException("type")
+                val extension = requireNotNull(supportedType(name))
                 // Plaintext copies go only into the app's own cache.
                 val dir = File(directory).canonicalFile
                 require(dir.path.startsWith(activity.cacheDir.canonicalPath + File.separator))
@@ -135,12 +133,20 @@ class FolderImport(private val activity: Activity) {
     companion object {
         const val MAX_DEPTH = 6
 
+        /** The lower case extension of [name] when the import reads that type, else null. */
+        fun supportedType(name: String): String? = name.substringAfterLast('.', "").lowercase()
+            .takeIf { it in listOf("jpg", "jpeg", "png", "mp4") }
+
         /**
-         * A provider may return no display name; the last part of the document ID stands in,
-         * as [copy] already reads the file type from it. Without an ID nothing can be copied.
+         * A provider may return no display name; the last part of the document ID stands in.
+         * Without an ID nothing can be copied, and a type the import cannot read is left out
+         * so it does not count towards the limit on the list.
          */
-        fun entry(id: String?, name: String?): Map<String, String>? =
-            if (id == null) null else mapOf("id" to id, "name" to (name ?: id.substringAfterLast('/')))
+        fun entry(id: String?, name: String?): Map<String, String>? {
+            if (id == null) return null
+            val shown = name ?: id.substringAfterLast('/')
+            return if (supportedType(shown) == null) null else mapOf("id" to id, "name" to shown)
+        }
     }
 
     fun cancel() { cancelled = true }

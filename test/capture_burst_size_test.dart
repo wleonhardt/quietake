@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -6,10 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quietake/camera/burst_setting.dart';
 import 'package:quietake/camera/capture_screen.dart';
 import 'package:quietake/cast/cast_controller.dart';
 import 'package:quietake/crypto/vault_crypto.dart';
+import 'package:quietake/gallery/gallery_screen.dart';
 import 'package:quietake/keys.dart';
+import 'package:quietake/library/private_catalog.dart';
 import 'package:quietake/media/media_server.dart';
 import 'package:quietake/session.dart';
 import 'package:quietake/vault/master_key_store.dart';
@@ -131,5 +135,72 @@ void main() {
       expect((await booted.session.vault.list()).length, 3);
     });
     await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets('a burst size changed in Settings applies on return', (
+    tester,
+  ) async {
+    final booted = await _boot(tester, _CastCamera.new);
+    // Its first load must start outside the fake clock, or teardown hangs.
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(Keys.openGallery));
+      await tester.pump();
+      await tester.pump();
+    });
+    await booted.until(() => find.byType(GalleryScreen).evaluate().isNotEmpty);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.runAsync(() => BurstSetting.save(5));
+    await tester.runAsync(
+      () async => tester.state<NavigatorState>(find.byType(Navigator)).pop(),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await booted.until(() => find.byType(GalleryScreen).evaluate().isEmpty);
+    await tester.longPress(find.byKey(Keys.shutter));
+    await booted.until(
+      () => find.textContaining('photos securely').evaluate().isNotEmpty,
+    );
+    expect(find.text('Saved 5 photos securely'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets('a burst still says when its tags were not applied', (
+    tester,
+  ) async {
+    final booted = await _boot(tester, _CastCamera.new);
+    final catalog = booted.session.vault.catalog;
+    final id = (await tester.runAsync(() => catalog.createAlbum('Trip')))!;
+    await tester.runAsync(() => tester.tap(find.byKey(Keys.captureAlbum)));
+    await booted.until(
+      () => find.byKey(Keys.captureAlbumChoose(id)).evaluate().isNotEmpty,
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byKey(Keys.captureAlbumChoose(id)));
+    await tester.pump();
+    await tester.tap(find.byKey(Keys.tagPickerApply));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await booted.until(
+      () => find.byKey(Keys.tagPickerApply).evaluate().isEmpty,
+    );
+    // A folder in the catalog's place makes every tag write fail.
+    await tester.runAsync(() async {
+      final path =
+          '${booted.session.vault.dir.path}/${PrivateCatalog.fileName}';
+      await File(path).delete();
+      await File('$path/blocked').create(recursive: true);
+    });
+    await tester.pump(); // The picker's result arrived in runAsync above.
+    await tester.longPress(find.byKey(Keys.shutter));
+    await booted.until(
+      () => find.textContaining('Saved 3 photos').evaluate().isNotEmpty,
+    );
+    expect(find.textContaining('Tags were not applied'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    // The burst's tag writes belong to the fake clock, so teardown, which runs
+    // outside it, would wait for them forever.
+    await tester.pumpWidget(const SizedBox());
+    unawaited(catalog.close());
+    await tester.pump();
   });
 }

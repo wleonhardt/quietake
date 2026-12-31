@@ -87,6 +87,10 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
   bool _autoPrompt = true;
   int _lockEpoch = 0;
   bool _foreground = true;
+
+  /// Also true without focus, as in split screen: the library is still on
+  /// screen, so the idle lock keeps counting.
+  bool _visible = true;
   var _lockNavigator = GlobalKey<NavigatorState>();
   bool _contentCanHandlePop = false;
 
@@ -98,6 +102,9 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
     _foreground =
         WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    _visible =
+        _foreground ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.inactive;
     HardwareKeyboard.instance.addHandler(_keyActivity);
     _screenPrivacy.start();
     _privacy.load().catchError((Object _) {
@@ -138,7 +145,7 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
   }
 
   void _updateIdle() => _privacy.setEnabled(
-    _foreground &&
+    _visible &&
         !_captured &&
         !_locked &&
         _session != null &&
@@ -195,6 +202,7 @@ class _QuietakeAppState extends State<QuietakeApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
+    _visible = _foreground || state == AppLifecycleState.inactive;
     if (state == AppLifecycleState.paused) _backgroundLock();
     if (_foreground) _session?.server.ensureListening().ignore();
     _updateIdle();

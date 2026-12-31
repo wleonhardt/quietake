@@ -75,17 +75,11 @@ class _AlbumsScreenState extends State<AlbumsScreen> {
     super.dispose();
   }
 
-  Future<void> _browse({String? tag, bool untagged = false}) async {
+  /// Captures can be deleted or restored on [screen], so count again after it.
+  Future<void> _open(Widget screen) async {
     await Navigator.push(
       context,
-      MaterialPageRoute<void>(
-        builder: (_) => GalleryScreen(
-          session: widget.session,
-          searchMode: true,
-          initialTags: tag == null ? const {} : {tag},
-          initialUntagged: untagged,
-        ),
-      ),
+      MaterialPageRoute<void>(builder: (_) => screen),
     );
     if (mounted) {
       setState(() {
@@ -93,6 +87,15 @@ class _AlbumsScreenState extends State<AlbumsScreen> {
       });
     }
   }
+
+  Future<void> _browse({String? tag, bool untagged = false}) => _open(
+    GalleryScreen(
+      session: widget.session,
+      searchMode: true,
+      initialTags: tag == null ? const {} : {tag},
+      initialUntagged: untagged,
+    ),
+  );
 
   Future<void> _delete(String id) async {
     final epoch = _privacyEpoch;
@@ -216,23 +219,14 @@ class _AlbumsScreenState extends State<AlbumsScreen> {
           key: Keys.momentsOpen,
           tooltip: context.l10n.tagsMoments,
           icon: const Icon(Icons.calendar_month_outlined),
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => MomentsScreen(session: widget.session),
-            ),
-          ),
+          onPressed: () => _open(MomentsScreen(session: widget.session)),
         ),
         IconButton(
           key: Keys.recentlyDeletedOpen,
           tooltip: context.l10n.recentlyDeletedTitle,
           icon: const Icon(Icons.delete_outline),
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => RecentlyDeletedScreen(session: widget.session),
-            ),
-          ),
+          onPressed: () =>
+              _open(RecentlyDeletedScreen(session: widget.session)),
         ),
         IconButton(
           key: Keys.albumSort,

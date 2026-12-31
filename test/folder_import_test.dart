@@ -255,7 +255,12 @@ void main() {
       expect(entries.map((e) => e.name), ['a.jpg', 'b.png']);
       final file = await folder.copyTo(entries.first, staging);
       expect(file.path, '${staging.path}/copy.jpg');
-      expect(calls.last.arguments, {'id': 'doc:1', 'directory': staging.path});
+      // The name goes along: a document ID need not say what type a file is.
+      expect(calls.last.arguments, {
+        'id': 'doc:1',
+        'name': 'a.jpg',
+        'directory': staging.path,
+      });
       await folder.cancel();
       await folder.release();
       expect(calls.map((c) => c.method), ['pick', 'copy', 'cancel', 'release']);

@@ -223,10 +223,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// Count and encrypted size of the vault files on this phone.
-  late final Future<String> _storage = _storageSummary(
+  late Future<String> _storage = _countStorage();
+
+  Future<String> _countStorage() => _storageSummary(
     context.l10n,
     Localizations.maybeLocaleOf(context)?.toString() ?? 'en',
   );
+
+  Future<void> _openRecentlyDeleted() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => RecentlyDeletedScreen(session: widget.session),
+      ),
+    );
+    if (mounted) {
+      setState(() {
+        _storage = _countStorage();
+      });
+    }
+  }
+
+  /// Rebuilds the dropdowns, which otherwise keep a choice that was not saved.
+  int _failedSaves = 0;
+
+  /// Shows a choice only once it is stored, so the screen never claims a
+  /// setting that is not in effect.
+  Future<void> _saveChoice(Future<void> save, VoidCallback apply) async {
+    try {
+      await save;
+      if (mounted) setState(apply);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _failedSaves++);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.librarySaveFailed)));
+    }
+  }
 
   Future<String> _storageSummary(AppLocalizations l10n, String locale) async {
     final files = await widget.session.vault.list();
@@ -489,31 +523,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 24),
           _heading(Keys.settingsCameraSection, l10n.settingsCameraSection),
           const SizedBox(height: 12),
-          DropdownButtonFormField<int>(
-            key: Keys.settingsBurstSize,
-            isExpanded: true,
-            initialValue: _burstSize,
-            decoration: InputDecoration(
-              labelText: l10n.settingsBurstLabel,
-              helperText: l10n.settingsBurstHelp,
+          KeyedSubtree(
+            key: ValueKey((_burstSize, _failedSaves)),
+            child: DropdownButtonFormField<int>(
+              key: Keys.settingsBurstSize,
+              isExpanded: true,
+              initialValue: _burstSize,
+              decoration: InputDecoration(
+                labelText: l10n.settingsBurstLabel,
+                helperText: l10n.settingsBurstHelp,
+              ),
+              items: [
+                for (final size in BurstSetting.choices)
+                  DropdownMenuItem(
+                    value: size,
+                    child: Text(l10n.settingsBurstChoice(size)),
+                  ),
+              ],
+              onChanged: (size) {
+                if (size == null) return;
+                _saveChoice(BurstSetting.save(size), () => _burstSize = size);
+              },
             ),
-            items: [
-              for (final size in BurstSetting.choices)
-                DropdownMenuItem(
-                  value: size,
-                  child: Text(l10n.settingsBurstChoice(size)),
-                ),
-            ],
-            onChanged: (size) async {
-              if (size == null) return;
-              setState(() => _burstSize = size);
-              await BurstSetting.save(size);
-            },
           ),
           const SizedBox(height: 16),
           KeyedSubtree(
             // Rebuilt once the saved choice has been read.
-            key: ValueKey(_videoHeight),
+            key: ValueKey((_videoHeight, _failedSaves)),
             child: DropdownButtonFormField<int>(
               key: Keys.settingsVideoQuality,
               isExpanded: true,
@@ -529,10 +565,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Text(VideoSetting.label(height)),
                   ),
               ],
-              onChanged: (height) async {
+              onChanged: (height) {
                 if (height == null) return;
-                setState(() => _videoHeight = height);
-                await VideoSetting.save(height);
+                _saveChoice(
+                  VideoSetting.save(height),
+                  () => _videoHeight = height,
+                );
               },
             ),
           ),
@@ -554,13 +592,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               key: Keys.settingsRecentlyDeleted,
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      RecentlyDeletedScreen(session: widget.session),
-                ),
-              ),
+              onPressed: _openRecentlyDeleted,
               icon: const Icon(Icons.delete_outline),
               label: Text(l10n.recentlyDeletedTitle),
             ),
@@ -571,10 +603,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Text(l10n.settingsKeepDeleted),
             subtitle: Text(l10n.settingsKeepDeletedBody),
             value: _keepDeleted,
-            onChanged: (value) async {
-              setState(() => _keepDeleted = value);
-              await TrashSetting.save(value);
-            },
+            onChanged: (value) => _saveChoice(
+              TrashSetting.save(value),
+              () => _keepDeleted = value,
+            ),
           ),
           const SizedBox(height: 24),
           OutlinedButton.icon(

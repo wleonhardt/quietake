@@ -408,14 +408,15 @@ class _GalleryScreenState extends State<GalleryScreen>
               key: Keys.libraryAlbums,
               leading: const Icon(Icons.sell_outlined),
               title: Text(context.l10n.tagsTitle),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(sheetContext);
-                Navigator.push(
+                await Navigator.push(
                   context,
                   MaterialPageRoute<void>(
                     builder: (_) => AlbumsScreen(session: widget.session),
                   ),
                 );
+                _reload();
               },
             ),
             ListTile(
@@ -806,6 +807,15 @@ class _GalleryScreenState extends State<GalleryScreen>
             SettingsScreen(initial: initial, session: widget.session),
       ),
     );
+    _reload();
+  }
+
+  /// Tags and Settings both lead to Recently deleted, which restores captures.
+  void _reload() {
+    if (!mounted) return;
+    setState(() {
+      _items = _load();
+    });
   }
 
   bool get _compactHeader => MediaQuery.sizeOf(context).width < 480;
