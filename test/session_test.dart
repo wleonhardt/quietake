@@ -143,6 +143,12 @@ void main() {
       );
       await seed.catalog.close();
       seed.dispose();
+      // A killed app leaves the staging file of the save it was writing.
+      await Directory('${dir.path}/.thumbs').create();
+      final cutOff = [
+        for (final name in ['cut.mp4.shtr.part', '.thumbs/a.shtr.thumb.part'])
+          await File('${dir.path}/$name').writeAsBytes([1]),
+      ];
 
       final session = await Session.start(
         MasterKeyStore(sodium, dir),
@@ -153,6 +159,7 @@ void main() {
       try {
         expect(await old.exists(), isFalse);
         expect(await fresh.exists(), isTrue);
+        expect(cutOff.where((f) => f.existsSync()), isEmpty);
         expect(await session.vault.deletedNames(), {'old.jpg.shtr'});
         expect((await session.vault.trashedAt()).keys, ['fresh.jpg.shtr']);
       } finally {
@@ -244,6 +251,9 @@ void main() {
       expect(await session.takeLockedPublished(), 0);
       await session.dropKeyWhenIdle(() => true);
       expect(session.vault.hasKey, isFalse);
+      // Its 30 days ran out while the app stayed in memory.
+      final expired = await File('${dir.path}/old.jpg.shtr').writeAsBytes([1]);
+      await session.vault.trash(expired, at: DateTime.utc(2020));
       final locked = LockedCaptureStore(PendingCrypto(sodium), dir);
       await locked.save(
         await File('${dir.path}/c.jpg').writeAsBytes([7, 7, 7]),
@@ -260,6 +270,10 @@ void main() {
       expect(await locked.count(), 0);
       expect(await session.vault.list(), hasLength(1));
       expect(await session.lockedFailed, 0);
+      for (var i = 0; i < 100 && expired.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(expired.existsSync(), isFalse);
     } finally {
       await session.close();
       await dir.delete(recursive: true);

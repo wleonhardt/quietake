@@ -59,6 +59,37 @@ void main() {
     expect(await vault.deletedNames(), isEmpty);
   });
 
+  test(
+    'the same capture deleted several times at once is not an error',
+    () async {
+      for (var i = 0; i < 20; i++) {
+        final file = await capture('race$i.jpg');
+        await vault.writeThumbnail(file, [1, 2, 3]);
+        await vault.trash(file);
+        await Future.wait([
+          for (var j = 0; j < 4; j++) vault.delete(file),
+          for (var j = 0; j < 4; j++) vault.trashedAt(),
+        ]);
+        expect(await vault.trashedAt(), isEmpty);
+        expect(await file.exists(), isFalse);
+      }
+    },
+  );
+
+  test(
+    'a preview finished after its capture was deleted is not kept',
+    () async {
+      final file = await capture('late.jpg');
+      await vault.delete(file);
+      await vault.writeThumbnail(file, [1, 2, 3]);
+      expect(await vault.readThumbnail(file), isNull);
+      expect(
+        Directory('${vault.dir.path}/.thumbs').listSync(recursive: true),
+        isEmpty,
+      );
+    },
+  );
+
   test('restore brings a trashed capture back', () async {
     final file = await capture('back.jpg');
     await vault.trash(file);

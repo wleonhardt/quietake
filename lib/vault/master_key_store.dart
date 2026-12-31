@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:sodium/sodium_sumo.dart';
 
@@ -97,6 +97,11 @@ class MasterKeyStore {
     final saved = await _storage.read(key: _recoveryCheckedName);
     return saved == null ? null : DateTime.tryParse(saved);
   }
+
+  /// Set by `test/flutter_test_config.dart`: hundreds of host tests need some
+  /// keyfile, and full-cost Argon2id was a third of the suite's run time.
+  @visibleForTesting
+  static bool cheapKeyfilesForTests = false;
 
   /// Minimum for new passcodes (decision 038); existing keyfiles keep unlocking.
   static const minPasscodeLength = 6;
@@ -572,8 +577,12 @@ class MasterKeyStore {
     final target = destination ?? keyfile;
     final pw = sodium.crypto.pwhash;
     final salt = sodium.randombytes.buf(pw.saltBytes);
-    final ops = pw.opsLimitModerate;
-    final mem = pw.memLimitModerate;
+    var (ops, mem) = (pw.opsLimitModerate, pw.memLimitModerate);
+    // Inside an assert, so a release build cannot write a weaker keyfile.
+    assert(() {
+      if (cheapKeyfilesForTests) (ops, mem) = (pw.opsLimitMin, pw.memLimitMin);
+      return true;
+    }());
     final kek = await _derive(passcode, salt, ops, mem);
     try {
       final nonce = sodium.randombytes.buf(sodium.crypto.secretBox.nonceBytes);

@@ -1,7 +1,25 @@
 # Next up
 
+## Goal
+
+Keep advancing and solidifying features in small increments. Each one: pick the top open
+item or a bug found by reading, prove it with a failing host test, fix it, run
+`tool/check.sh` and the device test files the change touches, commit, and update this file.
+Run the remaining device files once, at the end of the increment, on both platforms at the
+same time.
+
 ## Queue
 
+- Reliability increment of 2026-12-30, branch `claude/dev-loop-7`: fixed the lens switch (flash
+  and zoom), folder import size limit, concurrent deletes, previews of deleted captures, expiry of
+  Recently deleted without an app restart, camera files left behind by a killed app (Android
+  photos, iOS photos and videos) and leftover `.part` files. Each has a test. `tool/check.sh`
+  passed at `ec194aa` (957 host tests). All 29 device test files passed on the Android emulator
+  and the iOS simulator: 10 at `84a3cdd`, 19 at `ec194aa`, which differ only in one host test. Not tried on a phone: the flash after a lens switch on
+  a real iPhone, and the real folder picker with large videos. The signed `1.0.0+6` bundle does
+  not contain these fixes.
+- No change, on purpose: the random NAS name of a deleted capture stays in the catalog. Dropping
+  it while an upload that timed out still lands would bring the deleted capture back as a new one.
 - Version for the rebuild is `1.0.0+6` (2026-12-26). Play Console showed version code 5 already uploaded (2026-11-01, active on internal testing) and code 4 inactive, so the bundle rebuilt from current `main` cannot reuse 5. Where the entries below say "1.0.0+5" for the rebuild, read 6. The app signing page showed an upload key registered and no reset pending. The signed build has not been made: no `android/key.properties` exists in any checkout the agent works in, and the agent does not look for signing files.
 - Signed `1.0.0+6` is on the Play internal testing track (2026-12-27). Built from `main` at `abd6a5d`, exported with `git archive` to a folder outside the home folder, with Flutter 3.50.4 and the release command of the checklist; the owner's `key.properties` was copied in unread and removed after the build. `tool/check_bundle.py` passed without `--expect-unsigned`. The bundle's signer (`CN=Quietake upload`, SHA-256 `EB:77:D1:29…71:41:B1`) equals the upload key fingerprint shown on the Play app signing page, so the upload key made on 2026-12-23 is the registered one. Bundle SHA-256 `cd2402ef…2e488ba4`; the bundle and `private-symbols` are kept privately by the owner. The owner dropped the file into Play Console; the release is named "1.0.0 (6) — Reliability fixes", shows "Available to internal testers", and replaces code 5 on that track. The commit is tagged `v1.0.0+6`. Not done: the upgrade from the Play-delivered +5 to +6 on a phone that holds a vault, and any promotion beyond internal testing.
 - Open, intermittent, seen 2026-12-26: the Android emulator stopped answering once during a local run of all files and did not exit on `adb emu kill`, as in CI run 51872050314. Not explained; details in `plans/review-fixes.md` under the evidence for P3 to P6. The `viewer_interaction_test` failure of CI run 51976877060 (position 46 ms after "skip back") was a race between the test's pause and the viewer's own start of playback and is fixed in the test.

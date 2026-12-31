@@ -332,7 +332,7 @@ void main() {
       final prepared = <String>[];
       expect(
         await captures.recover(
-          cameraCache: cache,
+          cameraFolders: [Directory('${root.path}/absent'), cache],
           prepare: (plain) async {
             prepared.add(plain.path);
             return File('${root.path}/converted').writeAsBytes([7, 8, 9]);
@@ -349,6 +349,27 @@ void main() {
     },
   );
 
+  test('a photo the app never received is recovered from the cache', () async {
+    final cache = await Directory('${root.path}/cache').create();
+    final orphan = await File('${cache.path}/CAP123456.jpg')
+        .writeAsBytes([1, 2, 3]);
+    final empty = await File('${cache.path}/CAP7.jpg').writeAsBytes([]);
+    final other = await File('${cache.path}/shared.jpg').writeAsBytes([4]);
+    expect(
+      await captures.recover(
+        cameraFolders: [Directory('${root.path}/absent'), cache],
+        prepare: (_) async => fail('a photo needs no video preparation'),
+      ),
+      (recovered: 1, pending: 0, unnormalized: 0),
+    );
+    expect(await orphan.exists(), isFalse);
+    expect(await empty.exists(), isFalse);
+    expect(await other.exists(), isTrue);
+    final saved = (await vault.list()).single;
+    expect(saved.path, endsWith('.jpg.shtr'));
+    expect(await vault.readAll(saved), [1, 2, 3]);
+  });
+
   test(
     'orphan recovery keeps the original and warns when conversion fails',
     () async {
@@ -356,7 +377,7 @@ void main() {
       await File('${cache.path}/REC1.mp4').writeAsBytes([1, 2, 3]);
       expect(
         await captures.recover(
-          cameraCache: cache,
+          cameraFolders: [Directory('${root.path}/absent'), cache],
           prepare: (_) async =>
               throw const FormatException('No prepared video'),
         ),

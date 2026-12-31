@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:quietake/auth/authenticator.dart';
+import 'package:quietake/camera/capture_screen.dart';
 import 'package:quietake/keys.dart';
 import 'package:quietake/lock/lock_screen.dart';
 import 'package:quietake/lock/setup_screen.dart';
@@ -375,7 +376,15 @@ void main() {
             tester.binding.handleAppLifecycleStateChanged(state);
           }
         }
-        await tester.pump();
+        // The session is open once the camera is built, locked or not.
+        final camera = find.byType(CaptureScreen, skipOffstage: false);
+        for (var i = 0; i < 100 && camera.evaluate().isEmpty; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump();
+        }
+        expect(camera, findsOneWidget);
         await tester.pump();
         expect(
           find.byKey(Keys.lockUnlock).hitTestable(),

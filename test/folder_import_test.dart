@@ -93,8 +93,8 @@ void main() {
       expect(summary.failed, 0);
       expect(await vault.list(), hasLength(45));
       expect(progress, [0, 20, 40, 45]);
-      // Never more than one chunk of private copies at a time.
-      expect(source.maxStaged, lessThanOrEqualTo(FolderImport.chunkSize));
+      // Never more than one private plaintext copy at a time.
+      expect(source.maxStaged, 1);
       expect(await staging.exists(), isFalse);
       expect({
         for (final e in external.listSync())
@@ -102,6 +102,22 @@ void main() {
       }, before);
     },
   );
+
+  test('the size limit is per file, not per twenty files', () async {
+    final summary = await FolderImport(
+      vault,
+      staging,
+      importer: MediaImporter(
+        vault,
+        staging,
+        validate: (_, _) async {},
+        batchBytes: 6,
+      ),
+    ).run(_Source(external, await files(3)));
+    // Four bytes each: together over the limit, each one under it.
+    expect(summary.failed, 0);
+    expect(summary.imported, 3);
+  });
 
   test('an interrupted import resumes with only the remaining files', () async {
     final entries = await files(45);

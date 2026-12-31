@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../vault/vault.dart';
 
@@ -14,6 +15,15 @@ class PendingCaptureException implements Exception {
   const PendingCaptureException({this.albumApplied = true});
   final bool albumApplied;
 }
+
+/// Where the pinned camera plugins write before Dart gets the path: CameraX
+/// straight into the cache folder, the iOS plugin into folders of its own.
+Future<List<Directory>> cameraOutputFolders() async => [
+  if (Platform.isAndroid) await getTemporaryDirectory(),
+  if (Platform.isIOS)
+    for (final kind in ['pictures', 'videos'])
+      Directory('${Directory.systemTemp.path}/camera/$kind'),
+];
 
 /// Owns finalized camera output until a durable encrypted capture is published.
 /// Pending originals never enter the library, sharing or NAS sync listings.
@@ -113,14 +123,14 @@ class CaptureStore {
   /// throws before anything is read: a container that cannot be opened for
   /// lack of the key must never be taken for a damaged one.
   Future<({int recovered, int pending, int unnormalized})> recover({
-    Directory? cameraCache,
+    List<Directory> cameraFolders = const [],
     Future<File> Function(File)? prepare,
   }) => vault.withKey(
-    (_) => _recover(cameraCache: cameraCache, prepare: prepare),
+    (_) => _recover(cameraFolders: cameraFolders, prepare: prepare),
   );
 
   Future<({int recovered, int pending, int unnormalized})> _recover({
-    Directory? cameraCache,
+    List<Directory> cameraFolders = const [],
     Future<File> Function(File)? prepare,
   }) async {
     var recovered = 0;
@@ -168,25 +178,27 @@ class CaptureStore {
         }
       }
     }
-    if (cameraCache != null) {
-      // CameraX's pinned plugin creates REC*.mp4 directly in private cache.
-      // A process can die after native finalization but before Dart gets its path.
-      await for (final source in cameraCache.list(followLinks: false)) {
-        if (source is! File ||
-            !source.uri.pathSegments.last.startsWith('REC') ||
-            !source.path.endsWith('.mp4')) {
+    for (final folder in cameraFolders) {
+      if (!await folder.exists()) continue;
+      // A process can die after native finalization but before Dart gets the
+      // path of the REC*.mp4 or CAP*.jpg the camera plugin wrote.
+      await for (final source in folder.list(followLinks: false)) {
+        if (source is! File) continue;
+        final name = source.uri.pathSegments.last;
+        final video = name.startsWith('REC') && name.endsWith('.mp4');
+        if (!video && !(name.startsWith('CAP') && name.endsWith('.jpg'))) {
           continue;
         }
         try {
           final saved = await ingest(
             source,
-            extension: 'mp4',
-            prepare: prepare,
+            extension: video ? 'mp4' : 'jpg',
+            prepare: video ? prepare : null,
           );
           recovered++;
           if (!saved.castReady) unnormalized++;
         } on EmptyCaptureException {
-          // The native recorder produced no data; do not invent a saved video.
+          // The native camera produced no data; do not invent a saved capture.
         } on Exception {
           pending++;
         }
