@@ -154,6 +154,34 @@ void main() {
     }
   });
 
+  test('a lost socket is bound again and earlier URLs keep working', () async {
+    final scoped = await MediaServer.start(vault);
+    Future<int> status(Uri url) async {
+      final res = await (await client.getUrl(url)).close();
+      await res.drain<void>();
+      return res.statusCode;
+    }
+
+    try {
+      final early = scoped.register(File('${dir.path}/clip.mp4.shtr'));
+      final port = scoped.port;
+      await scoped.ensureListening();
+      expect(scoped.port, port, reason: 'A working server stays');
+      await scoped.loseSocketForTesting();
+      await expectLater(status(early), throwsA(isA<IOException>()));
+      await Future.wait([scoped.ensureListening(), scoped.ensureListening()]);
+      expect(await status(early), 200);
+    } finally {
+      await scoped.close();
+    }
+    await scoped.ensureListening();
+    await expectLater(
+      Socket.connect(scoped.address, scoped.port),
+      throwsA(isA<SocketException>()),
+      reason: 'A closed server stays closed',
+    );
+  });
+
   test('unknown token is 404', () async {
     final req = await client.getUrl(url.replace(path: '/nope'));
     final res = await req.close();
