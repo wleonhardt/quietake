@@ -254,6 +254,52 @@ void main() {
     expect(player.value.isPlaying, isTrue);
   });
 
+  Future<void> leaveAndReturn(WidgetTester tester) async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump();
+  }
+
+  testWidgets('a finished video stays finished after the app comes back', (
+    tester,
+  ) async {
+    await open(tester);
+    final player = tester
+        .widget<VideoPlayer>(find.byKey(Keys.viewerVideo))
+        .controller;
+    await player.pause();
+    await player.seekTo(const Duration(seconds: 30));
+    platform.seeks.clear();
+    await leaveAndReturn(tester);
+    expect(platform.seeks, isEmpty);
+    expect(player.value.isPlaying, isFalse);
+  });
+
+  testWidgets('a video resumed from the overlay resumes after backgrounding', (
+    tester,
+  ) async {
+    await open(tester);
+    final player = tester
+        .widget<VideoPlayer>(find.byKey(Keys.viewerVideo))
+        .controller;
+    await tester.tap(find.byKey(Keys.viewerPlay));
+    await tester.pump();
+    await tester.tap(find.byKey(Keys.viewerControls));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byKey(Keys.viewerPlayOverlay));
+    await tester.pump();
+    await leaveAndReturn(tester);
+    expect(player.value.isPlaying, isTrue);
+  });
+
   testWidgets('a paused video with hidden controls offers a play overlay', (
     tester,
   ) async {
