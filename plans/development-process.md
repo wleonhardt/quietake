@@ -103,6 +103,11 @@ when later cases rely on setup performed by an earlier case.
   before the next file and restores the original Android wake setting on exit.
 - Retain expanded case names and `QUIETAKE_START`, `QUIETAKE_END` and
   `QUIETAKE_TIMEOUT` markers. A live emulator heartbeat is not test progress.
+- After a failed file, `tool/e2e.sh android` prints the emulator's crash log and the
+  exit reasons Android recorded for the development app. Read these first when a test
+  "did not complete". They are not printed for a device chosen by ID, because a phone's
+  crash log can name the owner's other apps. Flutter stops the app after a failure, so
+  a crash can be listed as `FORCE STOP` in the exit reasons; the crash log then decides.
 - Do not await a widget frame while paused. Observe background work through bounded
   asynchronous state/storage checks; resume before asserting rendered UI. Check
   that sensitive routes are hidden on the first resumed frame.

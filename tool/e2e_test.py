@@ -141,6 +141,42 @@ sys.exit(int(os.environ['TEST_EXIT']))
                 self.assertEqual(log.read_text(), '')
 
 
+    def test_failed_emulator_test_prints_crash_log_and_exit_reasons(self):
+        # A phone's crash log can name other apps, so only the emulator's is printed.
+        for target, device, test_exit, printed in [
+                ('android', 'emulator-5554', 79, True),
+                ('android', 'emulator-5554', 0, False),
+                ('synthetic-phone', 'synthetic-phone', 79, False)]:
+            with self.subTest(target=target, test_exit=test_exit), \
+                    tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / 'integration_test').mkdir()
+                (root / 'integration_test/example_test.dart').touch()
+                (root / 'tool').mkdir()
+                for name in ['e2e.sh', 'dev_identity.py', 'run_bounded.py']:
+                    shutil.copyfile(Path(__file__).with_name(name), root / 'tool' / name)
+                for name, body in {
+                    'sdk/platform-tools/adb': f'''case "$*" in
+  devices) printf '{device}\\tdevice\\n' ;;
+  "-s {device} logcat -b crash -d") echo SYNTHETIC_CRASH; exit 1 ;;
+  "-s {device} shell dumpsys activity exit-info cam.quietake.app.dev") echo SYNTHETIC_EXIT ;;
+esac''',
+                    'sdk/build-tools/36.0.0/aapt':
+                        'echo "package: name=\'cam.quietake.app.dev\'"',
+                    'bin/flutter': f'[ "$1" != test ] || exit {test_exit}',
+                }.items():
+                    path = root / name
+                    path.parent.mkdir(parents=True)
+                    path.write_text('#!/bin/sh\n' + body + '\n')
+                    path.chmod(0o755)
+                env = dict(os.environ, ANDROID_HOME=str(root / 'sdk'))
+                env['PATH'] = str(root / 'bin') + os.pathsep + env['PATH']
+                result = subprocess.run(['bash', 'tool/e2e.sh', target], cwd=root, env=env,
+                                        capture_output=True, text=True, timeout=20)
+                self.assertEqual(result.returncode, test_exit, result.stderr)
+                for text in ['SYNTHETIC_CRASH', 'SYNTHETIC_EXIT']:
+                    self.assertEqual(text in result.stdout, printed, result.stdout)
+
     def test_explicit_emulator_boot_and_binary_guard(self):
         for package in ['cam.quietake.app.dev', 'club.hubner.shuttered.dev', 'cam.quietake.app']:
             with self.subTest(package=package), tempfile.TemporaryDirectory() as temporary:

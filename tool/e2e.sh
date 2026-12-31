@@ -93,9 +93,23 @@ case "$TARGET" in
     ;;
 esac
 
+# The emulator is gone once this script fails in CI, so say here why the app stopped.
+# Emulator only: a phone's crash log can name the owner's other apps.
+report_crash() {
+  [ "$TARGET" = android ] || return 0
+  echo "--- Android crash log"
+  bounded 30 crash-log "$ADB" -s "$DEVICE" logcat -b crash -d || true
+  echo "--- Exit reasons of $APP"
+  bounded 30 exit-reasons "$ADB" -s "$DEVICE" shell dumpsys activity exit-info "$APP" || true
+}
+
 # --no-uninstall: a reinstall between test files would wipe the granted permissions.
 # Flutter's native directory dispatcher can continue after a load failure even
 # with --fail-fast. Separate files so set -e stops before the next native build.
 for test_file in "${TEST_FILES[@]}"; do
-  bounded 300 "$test_file" flutter test "$test_file" -d "$DEVICE" --no-uninstall --fail-fast --reporter expanded
+  bounded 300 "$test_file" flutter test "$test_file" -d "$DEVICE" --no-uninstall --fail-fast --reporter expanded || {
+    test_status=$?
+    report_crash
+    exit "$test_status"
+  }
 done
