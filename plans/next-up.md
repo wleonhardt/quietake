@@ -10,6 +10,14 @@ same time.
 
 ## Queue
 
+- Setup secrets increment of 2026-12-30, branch `claude/dev-loop-11`, on top of
+  `claude/dev-loop-10`. Fixed, with a test that failed first: the setup and forgotten passcode form
+  kept a typed recovery key and passcode after the app was left. A restore interrupted that way now
+  needs both typed again. Creating a vault still keeps the chosen passcode while the owner leaves the
+  app to save the recovery key, which has its own test. Checks: `tool/check.sh` passed with 972 host
+  tests. The lock, recovery identity, NAS recovery and startup device files passed on the Android
+  emulator and the iOS simulator. The other 25 device files were not run on this branch, and no
+  physical phone was used. The capture stores were reviewed and nothing was changed.
 - Stale screen increment of 2026-12-30, branch `claude/dev-loop-10`, on top of
   `claude/dev-loop-9`. Fixed, each with a test that failed first: a capture restored through Tags or
   Settings stayed missing from the Library; tag counts and the Storage summary kept old numbers
