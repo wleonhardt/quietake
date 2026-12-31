@@ -15,7 +15,8 @@ same time.
   into an encrypted share that no reader opens; `quietake-recover` exited with 0 for a folder without
   any Quietake file, also with `-check`. Checks: `tool/check.sh` passed with 981 host tests and the
   recovery tool tests. The sharing device file passed on the Android emulator and the iOS simulator.
-  The other 28 device files were not run on this branch, and no physical phone was used. The new
+  The other 28 device files then passed on both as well, so all 29 passed on this branch, which holds
+  the increments of `claude/dev-loop-9` to `claude/dev-loop-16`. No physical phone was used. The new
   share message is in English only, like the other share errors. The portable backup, restore
   transaction and recovery words code was read and nothing was changed.
 - Folder import increment of 2026-12-31, branch `claude/dev-loop-15`, on top of
