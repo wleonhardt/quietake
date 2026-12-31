@@ -39,6 +39,43 @@ class _ZoomCamera extends ControlledCamera {
   Future<void> setZoomLevel(int cameraId, double zoom) async => zooms.add(zoom);
 }
 
+/// Two lenses whose cameras open with automatic flash, like the iOS plugin.
+class _TwoLensCamera extends _ZoomCamera {
+  _TwoLensCamera(super.directory);
+
+  /// Flash mode of each camera opened, by id.
+  final flash = <int, FlashMode>{};
+  final lenses = <CameraLensDirection>[];
+  @override
+  Future<List<CameraDescription>> availableCameras() async => [
+    for (final lens in [CameraLensDirection.back, CameraLensDirection.front])
+      CameraDescription(
+        name: lens.name,
+        lensDirection: lens,
+        sensorOrientation: 0,
+      ),
+  ];
+  @override
+  Future<int> createCamera(
+    CameraDescription description,
+    ResolutionPreset? preset, {
+    bool enableAudio = false,
+  }) async {
+    final id = await super.createCamera(
+      description,
+      preset,
+      enableAudio: enableAudio,
+    );
+    lenses.add(description.lensDirection);
+    flash[id] = FlashMode.auto;
+    return id;
+  }
+
+  @override
+  Future<void> setFlashMode(int cameraId, FlashMode mode) async =>
+      flash[cameraId] = mode;
+}
+
 /// A camera with a flash, recording the modes the screen sets.
 class _FlashCamera extends ControlledCamera {
   _FlashCamera(super.directory);
@@ -166,6 +203,33 @@ void main() {
     await tester.tap(find.byKey(Keys.captureZoom));
     await tester.pump();
     expect(camera.zooms.last, 1);
+    expect(find.byKey(Keys.captureZoom), findsNothing);
+  });
+
+  testWidgets('switching the lens keeps the flash off and resets the zoom', (
+    tester,
+  ) async {
+    final booted = await _boot(tester, _TwoLensCamera.new);
+    final camera = booted.camera as _TwoLensCamera;
+    final center = tester.getCenter(find.byKey(Keys.preview));
+    final one = await tester.startGesture(center - const Offset(20, 0));
+    final two = await tester.startGesture(center + const Offset(20, 0));
+    await one.moveBy(const Offset(-60, 0));
+    await two.moveBy(const Offset(60, 0));
+    await one.up();
+    await two.up();
+    await tester.pump();
+    expect(find.byKey(Keys.captureZoom), findsOneWidget);
+
+    await tester.tap(find.byKey(Keys.cameraFlip));
+    await booted.until(
+      () =>
+          camera.lenses.last == CameraLensDirection.front &&
+          tester.widget<IconButton>(find.byKey(Keys.cameraFlip)).onPressed !=
+              null,
+    );
+    expect(camera.flash[camera.created], FlashMode.off);
+    expect(find.byTooltip('Flash off'), findsOneWidget);
     expect(find.byKey(Keys.captureZoom), findsNothing);
   });
 

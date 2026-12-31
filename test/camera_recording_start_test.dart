@@ -95,10 +95,10 @@ class _FlipCamera extends _SlowStartCamera {
     return super.takePicture(id);
   }
 
-  // The controller disposes the old camera for the switch and again on release.
+  // A controller whose open failed disposes the id it never received.
   @override
   Future<void> dispose(int id) async {
-    if (!disposed.contains(id)) await super.dispose(id);
+    if (id >= 1 && !disposed.contains(id)) await super.dispose(id);
   }
 }
 

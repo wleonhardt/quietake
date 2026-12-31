@@ -703,7 +703,7 @@ class _CaptureScreenState extends State<CaptureScreen>
 
   Future<void> _flipCamera() => _capture(() async {
     final c = _controller;
-    if (c == null || _recording) return;
+    if (c == null || _recording || !mounted) return;
     final next = _cameras.firstWhere(
       (camera) =>
           camera.lensDirection ==
@@ -711,24 +711,20 @@ class _CaptureScreenState extends State<CaptureScreen>
               ? CameraLensDirection.back
               : CameraLensDirection.front),
     );
-    try {
-      await c.setDescription(next);
-      _lens = next.lensDirection;
-      if (widget.session.cast.isCasting) {
-        await c.lockCaptureOrientation(DeviceOrientation.landscapeLeft);
-      }
-    } catch (_) {
-      // The switch closed the working camera before it failed to open the new
-      // one, so replace the dead controller with one on the unchanged lens.
-      if (mounted) setState(() => _controller = null);
-      try {
-        await c.dispose();
-      } catch (_) {}
-      await _init(recover: false);
-      if (mounted) {
-        setState(() => _status = _l10n.camSwitchFailed);
-      }
+    // A new controller, not setDescription: that opens the other camera with the
+    // plugin's own flash mode and zoom instead of the ones on screen.
+    final previous = _lens;
+    setState(() => _controller = null);
+    await c.dispose();
+    _lens = next.lensDirection;
+    await _init(recover: false);
+    // Left the app or the lock came: the next open uses the new lens.
+    if (_controller != null || !mounted || !_foreground || !widget.active) {
+      return;
     }
+    _lens = previous;
+    await _init(recover: false);
+    if (mounted) setState(() => _status = _l10n.camSwitchFailed);
   });
 
   /// [awaitData] gives a recording that has not written anything yet a bounded

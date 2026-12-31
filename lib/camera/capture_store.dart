@@ -169,24 +169,26 @@ class CaptureStore {
       }
     }
     if (cameraCache != null) {
-      // CameraX's pinned plugin creates REC*.mp4 directly in private cache.
-      // A process can die after native finalization but before Dart gets its path.
+      // CameraX's pinned plugin creates REC*.mp4 and CAP*.jpg directly in private
+      // cache. A process can die after native finalization but before Dart gets
+      // its path.
       await for (final source in cameraCache.list(followLinks: false)) {
-        if (source is! File ||
-            !source.uri.pathSegments.last.startsWith('REC') ||
-            !source.path.endsWith('.mp4')) {
+        if (source is! File) continue;
+        final name = source.uri.pathSegments.last;
+        final video = name.startsWith('REC') && name.endsWith('.mp4');
+        if (!video && !(name.startsWith('CAP') && name.endsWith('.jpg'))) {
           continue;
         }
         try {
           final saved = await ingest(
             source,
-            extension: 'mp4',
-            prepare: prepare,
+            extension: video ? 'mp4' : 'jpg',
+            prepare: video ? prepare : null,
           );
           recovered++;
           if (!saved.castReady) unnormalized++;
         } on EmptyCaptureException {
-          // The native recorder produced no data; do not invent a saved video.
+          // The native camera produced no data; do not invent a saved capture.
         } on Exception {
           pending++;
         }
