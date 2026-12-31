@@ -244,6 +244,9 @@ void main() {
       expect(await session.takeLockedPublished(), 0);
       await session.dropKeyWhenIdle(() => true);
       expect(session.vault.hasKey, isFalse);
+      // Its 30 days ran out while the app stayed in memory.
+      final expired = await File('${dir.path}/old.jpg.shtr').writeAsBytes([1]);
+      await session.vault.trash(expired, at: DateTime.utc(2020));
       final locked = LockedCaptureStore(PendingCrypto(sodium), dir);
       await locked.save(
         await File('${dir.path}/c.jpg').writeAsBytes([7, 7, 7]),
@@ -260,6 +263,10 @@ void main() {
       expect(await locked.count(), 0);
       expect(await session.vault.list(), hasLength(1));
       expect(await session.lockedFailed, 0);
+      for (var i = 0; i < 100 && expired.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(expired.existsSync(), isFalse);
     } finally {
       await session.close();
       await dir.delete(recursive: true);

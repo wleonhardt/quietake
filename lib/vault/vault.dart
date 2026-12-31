@@ -286,6 +286,8 @@ class Vault {
       } on FormatException {
         // An unreadable marker counts as just trashed so it cannot expire early.
         result['${base.substring(0, base.length - 3)}.shtr'] = DateTime.now();
+      } on PathNotFoundException {
+        // Restored or deleted since the listing.
       }
     }
     return result;
@@ -316,6 +318,18 @@ class Vault {
     final file = _thumbnail(_containerName(container));
     await _thumbs.create(recursive: true);
     await writeMetadata(file, bytes);
+    // A capture deleted while its preview was built must not leave one behind.
+    if (!await container.exists()) await _deleteIfPresent(file);
+  }
+
+  /// Sync, a preview and the viewer may finish the same authorized unlink
+  /// concurrently.
+  Future<void> _deleteIfPresent(File file) async {
+    try {
+      await file.delete();
+    } on PathNotFoundException {
+      // Already gone.
+    }
   }
 
   String _containerName(File container) {
@@ -350,8 +364,7 @@ class Vault {
 
   /// Returns a trashed capture to the library.
   Future<void> restore(File container) async {
-    final marker = _trashMarker(_containerName(container));
-    if (await marker.exists()) await marker.delete();
+    await _deleteIfPresent(_trashMarker(_containerName(container)));
   }
 
   /// Permanently deletes trashed captures older than [keep]. Returns how many.
@@ -383,19 +396,15 @@ class Vault {
         await pending.delete(recursive: true);
       }
     }
-    for (final file in [container, File('${container.path}.part')]) {
-      try {
-        await file.delete();
-      } on FileSystemException catch (e) {
-        // Sync and the viewer may finish the same authorized unlink concurrently.
-        if (e.osError?.errorCode != 2) rethrow;
-      }
+    for (final file in [
+      container,
+      File('${container.path}.part'),
+      _thumbnail(name),
+      // The deletion is journaled, so a trash marker is no longer needed.
+      _trashMarker(name),
+    ]) {
+      await _deleteIfPresent(file);
     }
-    final thumbnail = _thumbnail(name);
-    if (await thumbnail.exists()) await thumbnail.delete();
-    // The deletion is journaled, so a trash marker is no longer needed.
-    final trashMarker = _trashMarker(name);
-    if (await trashMarker.exists()) await trashMarker.delete();
   }
 
   /// Turns a sealed capture into a container under this vault's key.

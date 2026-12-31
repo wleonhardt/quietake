@@ -108,6 +108,8 @@ class Session {
     // A preview that failed to load without the key must not stay cached.
     if (!had) previews.clear();
     previews.resume();
+    // A process can outlive the 30 days, so expiry is not left to a restart.
+    unawaited(vault.purgeTrash().then((_) {}, onError: (Object _) {}));
     // Captures taken on the lock screen camera during this lock. One pass at
     // a time; a count nobody has shown yet is carried over.
     final carried = !_lockedTaken;
