@@ -10,6 +10,14 @@ same time.
 
 ## Queue
 
+- Stale screen increment of 2026-12-30, branch `claude/dev-loop-10`, on top of
+  `claude/dev-loop-9`. Fixed, each with a test that failed first: a capture restored through Tags or
+  Settings stayed missing from the Library; tag counts and the Storage summary kept old numbers
+  after Recently deleted closed; the keep deleted, burst size and video quality settings showed a
+  choice that could not be saved. Checks: `tool/check.sh` passed with 970 host tests. The recently
+  deleted, library, library layout, settings icon and appearance device files passed on the Android
+  emulator and the iOS simulator. The other 24 device files were not run on this branch, and no
+  physical phone was used.
 - Lock and feedback increment of 2026-12-30, branch `claude/dev-loop-9`, on top of
   `claude/dev-loop-8` (pull request 56). Fixed, each with a test that failed first: the idle lock
   did not count while the app was visible without focus (split screen, open notification shade);
