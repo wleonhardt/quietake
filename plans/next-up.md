@@ -10,6 +10,14 @@ same time.
 
 ## Queue
 
+- Camera increment of 2026-12-31, branch `claude/dev-loop-12`, on top of `claude/dev-loop-11`.
+  Fixed, each with a test that failed first: a burst size changed in Settings did nothing until the
+  app was restarted; opening the Library or Tags during a self timer countdown took the photo unseen
+  or dropped it; the burst summary replaced the warning that tags were not applied. Checks:
+  `tool/check.sh` passed with 976 host tests. The capture, capture failure and camera lifecycle
+  device files passed on the Android emulator and the iOS simulator. The other 26 device files were
+  not run on this branch, and no physical phone was used. `plans/development-process.md` now
+  explains why a widget test can hang past its timeout.
 - Setup secrets increment of 2026-12-30, branch `claude/dev-loop-11`, on top of
   `claude/dev-loop-10`. Fixed, with a test that failed first: the setup and forgotten passcode form
   kept a typed recovery key and passcode after the app was left. A restore interrupted that way now

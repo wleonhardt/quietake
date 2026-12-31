@@ -45,6 +45,21 @@ Changed executable inputs need a new candidate. Never replace earlier archives.
 - Android and iOS device runs can go at the same time from two checkouts, for
   example a `git worktree`; within one checkout Flutter commands stay serial.
 
+### Widget tests that hang
+
+A host widget test that stops without reaching its timeout is usually waiting for the fake clock:
+
+- A future created in the test's fake clock wakes its listeners only when the test pumps. Teardown
+  that awaits it inside `runAsync`, such as `session.close()`, then waits forever. Start such work
+  (opening the Library, a sync, a tag write) by tapping and pumping inside `runAsync`, or close its
+  owner and pump before the test ends.
+- A result that arrives in `runAsync` is on screen only after the next `pump`. A press sent before
+  that pump can be lost.
+- Wrap a run of a new test in a deadline, for example
+  `perl -e 'alarm 60; exec @ARGV' flutter test --timeout 20s FILE`. Afterwards stop the
+  `flutter_tester` processes it left with parent process 1; `--timeout` alone does not end this kind
+  of hang.
+
 ## Diagnose and wait responsibly
 
 - Inspect a failed step once and make one discriminating experiment. Assertion
