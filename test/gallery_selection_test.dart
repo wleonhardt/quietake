@@ -77,6 +77,7 @@ void main() {
     List<String> names = const ['a.jpg', 'b.jpg'],
     DateTime? month,
     bool locked = false,
+    bool trashOne = false,
   }) async {
     tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1;
@@ -94,6 +95,11 @@ void main() {
         final input = await File('test_fixtures/tiny.jpg')
             .copy('${dir.path}/in-$name');
         await vault.ingestAs(input, name);
+      }
+      if (trashOne) {
+        final input = await File('test_fixtures/tiny.jpg')
+            .copy('${dir.path}/in-trashed.jpg');
+        await vault.trash(await vault.ingestAs(input, 'trashed.jpg'));
       }
       if (corruptCatalog) {
         await File('${dir.path}/${PrivateCatalog.fileName}')
@@ -436,6 +442,48 @@ void main() {
           find.byKey(Keys.galleryTile(1)).evaluate().isNotEmpty,
     );
   });
+
+  for (final (label, steps) in [
+    ('Tags', [Keys.libraryAlbums, Keys.recentlyDeletedOpen]),
+    ('Settings', [Keys.gallerySettings, Keys.settingsRecentlyDeleted]),
+  ]) {
+    testWidgets('a capture restored through $label is back in the Library', (
+      tester,
+    ) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      await open(tester, trashOne: true);
+      expect(find.byKey(Keys.galleryTile(2)), findsNothing);
+      if (label == 'Tags') await revealLibraryControl(tester, steps.first);
+      for (final step in steps) {
+        await until(tester, () => find.byKey(step).evaluate().isNotEmpty);
+        await tester.ensureVisible(find.byKey(step));
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.runAsync(() => tester.tap(find.byKey(step)));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      final restore = find.byKey(
+        Keys.recentlyDeletedRestore(
+          (await tester.runAsync(session.vault.trashedAt))!.keys.single,
+        ),
+      );
+      await until(tester, () => restore.evaluate().isNotEmpty);
+      await tester.runAsync(() => tester.tap(restore));
+      await until(
+        tester,
+        () => find.byKey(Keys.recentlyDeletedEmpty).evaluate().isNotEmpty,
+      );
+      for (var i = 0; i < 2; i++) {
+        await tester.runAsync(() => tester.tap(find.byTooltip('Back').last));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await until(
+        tester,
+        () => find.byKey(Keys.galleryTile(2)).evaluate().isNotEmpty,
+      );
+    });
+  }
 
   testWidgets('Retry on an unreadable catalog tries the load again', (
     tester,
