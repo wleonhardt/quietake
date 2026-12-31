@@ -152,6 +152,7 @@ class Session {
       try {
         // Captures past their 30 days go now. A failure retries next unlock.
         await vault.purgeTrash();
+        await vault.clearStaging();
       } catch (_) {}
       // Key pair and publication of captures taken while locked (decision
       // 028). Not awaited so unlock never waits for it; a failure leaves the

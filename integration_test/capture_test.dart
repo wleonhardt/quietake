@@ -186,6 +186,8 @@ void main() {
       await pumpUntil(
         tester,
         () async =>
+            // The old camera closes before the other one opens.
+            find.byType(CameraPreview).evaluate().isNotEmpty &&
             currentCamera().description.lensDirection == lens &&
             currentCamera().value.isInitialized &&
             tester.widget<IconButton>(find.byKey(Keys.cameraFlip)).onPressed !=

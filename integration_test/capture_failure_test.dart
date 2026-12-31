@@ -4,6 +4,7 @@ import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:quietake/camera/capture_store.dart';
 import 'package:quietake/keys.dart';
 import 'package:quietake/sync/sync_settings.dart';
 
@@ -175,6 +176,39 @@ void main() {
       },
     );
   }
+  testWidgets('a photo written just before the app died is saved on reopen', (
+    tester,
+  ) async {
+    final app = await TestApp.unlocked();
+    for (final entry in await app.vault.dir.list().toList()) {
+      await entry.delete(recursive: true);
+    }
+    final folder = (await cameraOutputFolders()).first;
+    await folder.create(recursive: true);
+    final orphan = await File('${folder.path}/CAP_orphan.jpg')
+        .writeAsBytes(fixtureBytes('tiny.jpg'), flush: true);
+    final camera = ControlledCamera(await getTemporaryDirectory());
+    final previous = CameraPlatform.instance;
+    CameraPlatform.instance = camera;
+    try {
+      await tester.pumpWidget(app.widget());
+      final end = DateTime.now().add(const Duration(seconds: 30));
+      while (find.byKey(Keys.preview).evaluate().isEmpty) {
+        if (DateTime.now().isAfter(end)) fail('Orphan photo deadline');
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(await orphan.exists(), isFalse);
+      final saved = (await app.vault.list()).single;
+      expect(await app.vault.readAll(saved), fixtureBytes('tiny.jpg'));
+    } finally {
+      await tester.pumpWidget(const SizedBox());
+      while (camera.disposed.length < camera.created) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      CameraPlatform.instance = previous;
+      await app.close();
+    }
+  });
   testWidgets(
     'pending capture survives storage failure and retries on reopen',
     (tester) async {

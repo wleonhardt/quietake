@@ -332,7 +332,7 @@ void main() {
       final prepared = <String>[];
       expect(
         await captures.recover(
-          cameraCache: cache,
+          cameraFolders: [Directory('${root.path}/absent'), cache],
           prepare: (plain) async {
             prepared.add(plain.path);
             return File('${root.path}/converted').writeAsBytes([7, 8, 9]);
@@ -357,7 +357,7 @@ void main() {
     final other = await File('${cache.path}/shared.jpg').writeAsBytes([4]);
     expect(
       await captures.recover(
-        cameraCache: cache,
+        cameraFolders: [Directory('${root.path}/absent'), cache],
         prepare: (_) async => fail('a photo needs no video preparation'),
       ),
       (recovered: 1, pending: 0, unnormalized: 0),
@@ -377,7 +377,7 @@ void main() {
       await File('${cache.path}/REC1.mp4').writeAsBytes([1, 2, 3]);
       expect(
         await captures.recover(
-          cameraCache: cache,
+          cameraFolders: [Directory('${root.path}/absent'), cache],
           prepare: (_) async =>
               throw const FormatException('No prepared video'),
         ),

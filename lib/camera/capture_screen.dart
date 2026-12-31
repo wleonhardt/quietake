@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'burst_setting.dart';
 import '../cast/cast_controller.dart';
@@ -278,9 +277,7 @@ class _CaptureScreenState extends State<CaptureScreen>
         // Storage trouble here must not read as a camera permission problem.
         try {
           final recovery = await CaptureStore(widget.session.vault).recover(
-            cameraCache: Platform.isAndroid
-                ? await getTemporaryDirectory()
-                : null,
+            cameraFolders: await cameraOutputFolders(),
             prepare: videoPreparer(widget.session.vault),
           );
           if (recovery.pending > 0) {

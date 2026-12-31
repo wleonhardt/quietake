@@ -143,6 +143,12 @@ void main() {
       );
       await seed.catalog.close();
       seed.dispose();
+      // A killed app leaves the staging file of the save it was writing.
+      await Directory('${dir.path}/.thumbs').create();
+      final cutOff = [
+        for (final name in ['cut.mp4.shtr.part', '.thumbs/a.shtr.thumb.part'])
+          await File('${dir.path}/$name').writeAsBytes([1]),
+      ];
 
       final session = await Session.start(
         MasterKeyStore(sodium, dir),
@@ -153,6 +159,7 @@ void main() {
       try {
         expect(await old.exists(), isFalse);
         expect(await fresh.exists(), isTrue);
+        expect(cutOff.where((f) => f.existsSync()), isEmpty);
         expect(await session.vault.deletedNames(), {'old.jpg.shtr'});
         expect((await session.vault.trashedAt()).keys, ['fresh.jpg.shtr']);
       } finally {

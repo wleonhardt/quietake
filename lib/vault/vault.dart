@@ -379,6 +379,20 @@ class Vault {
     return purged;
   }
 
+  /// Removes the encrypted staging files of saves that a killed app never
+  /// finished. Only for a vault that is just being opened: nothing else may be
+  /// writing yet.
+  Future<void> clearStaging() async {
+    for (final folder in [dir, _thumbs]) {
+      if (!await folder.exists()) continue;
+      await for (final entry in folder.list(followLinks: false)) {
+        if (entry is File && entry.path.endsWith('.part')) {
+          await _deleteIfPresent(entry);
+        }
+      }
+    }
+  }
+
   /// Commits the deletion decision before removing bytes, so crashes can retry.
   Future<void> delete(File container) async {
     final name = _containerName(container);
