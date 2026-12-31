@@ -141,4 +141,30 @@ void main() {
     );
     expect(saved, 0);
   });
+
+  for (final control in [Keys.openGallery, Keys.captureAlbum]) {
+    testWidgets('$control stops a running countdown', (tester) async {
+      final booted = await _boot(tester, _CastCamera.new);
+      await tester.tap(find.byKey(Keys.captureDelay));
+      await tester.pump();
+      await tester.tap(find.byKey(Keys.shutter));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(Keys.captureCountdown), findsOneWidget);
+      // Its first load must start outside the fake clock, or teardown hangs.
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(control));
+        await tester.pump();
+        await tester.pump();
+      });
+      expect(find.byKey(Keys.captureCountdown), findsNothing);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      final saved = await tester.runAsync(
+        () async => (await booted.session.vault.list()).length,
+      );
+      expect(saved, 0);
+    });
+  }
 }
